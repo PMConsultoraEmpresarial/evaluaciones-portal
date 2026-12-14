@@ -8,92 +8,116 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; background: #F9FAFC; color: #333333; }
+        :root {
+            --primary: #404469;
+            --accent: #E94D9A;
+            --accent-dark: #B42368;
+            --accent-soft: #FCE7F2;
+            --bg: #EEF0F6;
+            --surface: #FFFFFF;
+            --soft: #F5F5FA;
+            --text: #333333;
+            --muted: #777777;
+            --line: #E6E8F0;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
         ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #F5F5FA; }
-        ::-webkit-scrollbar-thumb { background: #D0D0D8; border-radius: 4px; }
-        
-        .roleSelect { display: flex; min-height: 100vh; background: linear-gradient(135deg, #404469 0%, #5a5a8a 100%); padding: 40px 20px; flex-direction: column; justify-content: center; align-items: center; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CFD2E0; border-radius: 999px; }
+
+        /* SELECCIÓN DE PERFIL */
+        .roleSelect { display: flex; min-height: 100vh; background: var(--bg); padding: 40px 20px; flex-direction: column; justify-content: center; align-items: center; }
         .roleSelect.hidden { display: none; }
-        .roleSelect h1 { color: white; font-size: 2.5em; margin-bottom: 10px; font-family: 'Poppins', sans-serif; font-weight: 700; }
-        .roleSelect p { color: rgba(255,255,255,0.9); font-size: 1.1em; margin-bottom: 60px; text-align: center; max-width: 600px; }
-        .roleCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; max-width: 900px; width: 100%; }
-        .roleCard { background: white; padding: 40px; border-radius: 16px; text-align: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-        .roleCard:hover { transform: translateY(-5px); box-shadow: 0 12px 24px rgba(64, 68, 105, 0.15); }
-        .roleCard .icon { width: 60px; height: 60px; margin: 0 auto 20px; }
-        .roleCard svg { width: 100%; height: 100%; stroke: #404469; stroke-width: 1.5; fill: none; }
-        .roleCard h3 { font-size: 1.3em; margin-bottom: 10px; font-family: 'Poppins', sans-serif; font-weight: 600; color: #333333; }
-        .roleCard p { color: #777777; font-size: 0.95em; margin-bottom: 25px; }
-        .roleCard .arrow { display: inline-flex; width: 40px; height: 40px; background: #404469; border-radius: 50%; color: white; align-items: center; justify-content: center; font-size: 1.2em; transition: all 0.3s ease; }
-        .roleCard:hover .arrow { background: #E94D9A; }
-        
-        .loginPage { position: fixed; top: 0; left: 0; width: 100%; height: 100%; min-height: 100vh; background: linear-gradient(135deg, #404469 0%, #5a5a8a 100%); align-items: center; justify-content: center; padding: 20px; z-index: 1000; display: none; visibility: hidden; opacity: 0; pointer-events: none; }
+        .roleSelect h1 { color: var(--primary); font-size: 2.4em; margin-bottom: 10px; font-family: 'Poppins', sans-serif; font-weight: 700; }
+        .roleSelect p { color: var(--muted); font-size: 1.05em; margin-bottom: 56px; text-align: center; max-width: 600px; }
+        .roleCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px; max-width: 900px; width: 100%; }
+        .roleCard { background: var(--surface); padding: 40px 32px; border-radius: 16px; text-align: center; cursor: pointer; transition: all 0.25s ease; border: 1px solid var(--line); box-shadow: 0 2px 10px rgba(64,68,105,0.06); }
+        .roleCard:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(64,68,105,0.14); border-color: transparent; }
+        .roleCard .icon { width: 64px; height: 64px; margin: 0 auto 20px; background: var(--primary); border-radius: 50%; padding: 15px; }
+        .roleCard svg { width: 100%; height: 100%; fill: white; }
+        .roleCard h3 { font-size: 1.25em; margin-bottom: 10px; font-family: 'Poppins', sans-serif; font-weight: 600; color: var(--text); }
+        .roleCard p { color: var(--muted); font-size: 0.93em; margin-bottom: 24px; }
+        .roleCard .arrow { display: inline-flex; width: 40px; height: 40px; background: var(--primary); border-radius: 50%; color: white; align-items: center; justify-content: center; font-size: 1.1em; transition: all 0.25s ease; }
+        .roleCard:hover .arrow { background: var(--accent); }
+
+        /* LOGIN */
+        .loginPage { position: fixed; top: 0; left: 0; width: 100%; height: 100%; min-height: 100vh; background: var(--bg); align-items: center; justify-content: center; padding: 20px; z-index: 1000; display: none; visibility: hidden; opacity: 0; pointer-events: none; }
         .loginPage.active { display: flex; visibility: visible; opacity: 1; pointer-events: auto; }
-        .loginContainer { background: white; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); max-width: 420px; width: 100%; padding: 50px; position: relative; }
-        .backBtn { position: absolute; top: 15px; left: 15px; background: none; border: none; font-size: 1.1em; cursor: pointer; color: #777777; padding: 5px; }
-        .backBtn:hover { color: #404469; }
-        .loginContainer h2 { font-family: 'Poppins', sans-serif; font-size: 1.8em; margin-bottom: 30px; color: #333333; text-align: center; }
-        .formGroup { margin-bottom: 20px; }
-        .formGroup label { display: block; font-size: 0.9em; font-weight: 600; color: #333333; margin-bottom: 8px; }
-        .formGroup input { width: 100%; padding: 12px 14px; border: 1.5px solid #E5E5E5; border-radius: 8px; font-size: 1em; font-family: 'Inter', sans-serif; transition: all 0.3s ease; }
-        .formGroup input:focus { outline: none; border-color: #404469; background: #F9FAFC; }
-        .error { background: #FEE2E2; color: #DC2626; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 0.9em; display: none; }
+        .loginContainer { background: var(--surface); border-radius: 16px; box-shadow: 0 16px 44px rgba(64,68,105,0.16); max-width: 420px; width: 100%; padding: 150px 40px 40px; position: relative; overflow: hidden; }
+        .loginContainer::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 128px; background: var(--primary); border-radius: 16px 16px 0 0; }
+        .loginContainer::after { content: ''; position: absolute; top: 96px; left: 0; right: 0; height: 60px; background: var(--surface); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+        .backBtn { position: absolute; top: 14px; left: 14px; z-index: 2; background: rgba(255,255,255,0.15); border: none; font-size: 0.9em; cursor: pointer; color: white; padding: 6px 12px; border-radius: 999px; }
+        .backBtn:hover { background: rgba(255,255,255,0.28); }
+        .loginContainer h2 { position: relative; z-index: 1; font-family: 'Poppins', sans-serif; font-size: 1.6em; margin-bottom: 26px; color: var(--primary); text-align: center; font-weight: 600; }
+        .formGroup { margin-bottom: 18px; position: relative; z-index: 1; }
+        .formGroup label { display: block; font-size: 0.88em; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+        .formGroup input { width: 100%; padding: 12px 16px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 0.97em; font-family: 'Inter', sans-serif; background: var(--soft); transition: all 0.25s ease; }
+        .formGroup input:focus { outline: none; border-color: var(--primary); background: var(--surface); }
+        .error { background: #FEE2E2; color: #B91C1C; padding: 12px 14px; border-radius: 12px; margin-bottom: 18px; font-size: 0.9em; display: none; position: relative; z-index: 1; }
         .error.show { display: block; }
-        .btnLogin { width: 100%; padding: 12px; background: #404469; color: white; border: none; border-radius: 8px; font-size: 1em; font-weight: 600; font-family: 'Poppins', sans-serif; cursor: pointer; transition: all 0.3s ease; margin-top: 10px; }
-        .btnLogin:hover { background: #E94D9A; }
-        
-        .app { display: none; height: 100vh; flex-direction: row; }
+        .btnLogin { width: 100%; padding: 13px; background: var(--primary); color: white; border: none; border-radius: 999px; font-size: 0.98em; font-weight: 600; font-family: 'Poppins', sans-serif; cursor: pointer; transition: all 0.25s ease; margin-top: 10px; position: relative; z-index: 1; box-shadow: 0 8px 20px rgba(64,68,105,0.22); }
+        .btnLogin:hover { background: var(--accent); box-shadow: 0 8px 20px rgba(233,77,154,0.3); }
+
+        /* APP */
+        .app { display: none; height: 100vh; flex-direction: row; background: var(--bg); }
         .app.active { display: flex; }
-        .sidebar { width: 250px; background: #404469; color: white; padding: 25px; overflow-y: auto; border-right: 1px solid rgba(0,0,0,0.1); }
-        .sidebarLogo { font-size: 1.3em; font-weight: 700; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .sidebarSection { margin-bottom: 25px; display: none; }
+        .sidebar { width: 260px; background: var(--surface); padding: 24px 18px; overflow-y: auto; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+        .sidebarLogo { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; padding: 4px 12px 20px; border-bottom: 1px solid var(--line); font-family: 'Poppins', sans-serif; font-size: 1.1em; font-weight: 700; color: var(--primary); }
+        .sidebarSection { margin-bottom: 22px; display: none; }
         .sidebarSection.active { display: block; }
-        .sidebarTitle { font-size: 0.75em; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-bottom: 10px; font-weight: 600; }
-        .sidebarItem { padding: 12px 14px; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; font-size: 0.95em; margin-bottom: 6px; }
-        .sidebarItem:hover { background: rgba(255,255,255,0.1); }
-        .sidebarItem.active { background: #E94D9A; font-weight: 600; }
-        .sidebarLogout { margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
-        .btnLogout { width: 100%; padding: 10px; background: #E94D9A; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease; }
-        .btnLogout:hover { background: #D63A7F; }
-        
+        .sidebarTitle { font-size: 0.7em; text-transform: uppercase; letter-spacing: 0.08em; color: #9CA3B8; padding: 0 12px; margin-bottom: 8px; font-weight: 600; }
+        .sidebarItem { padding: 11px 14px; border-radius: 12px; cursor: pointer; transition: all 0.2s ease; font-size: 0.94em; margin-bottom: 4px; color: #6B6F85; font-weight: 500; }
+        .sidebarItem:hover { background: var(--soft); color: var(--primary); }
+        .sidebarItem.active { background: var(--accent-soft); color: var(--accent-dark); font-weight: 600; }
+        .sidebarLogout { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); }
+        .btnLogout { width: 100%; padding: 11px; background: var(--surface); color: var(--primary); border: 1.5px solid #D7D9E6; border-radius: 999px; cursor: pointer; font-weight: 600; transition: all 0.25s ease; }
+        .btnLogout:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
         .mainContent { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
-        .header { background: white; padding: 25px 35px; border-bottom: 1px solid #E5E5E5; display: flex; justify-content: space-between; align-items: center; }
-        .header h1 { font-size: 1.8em; font-family: 'Poppins', sans-serif; font-weight: 700; color: #333333; }
+        .header { background: var(--surface); padding: 22px 36px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 1.6em; font-family: 'Poppins', sans-serif; font-weight: 700; color: var(--text); }
         .userInfo { text-align: right; }
-        .userInfo p { font-size: 0.9em; color: #777777; }
-        .userInfo strong { display: block; font-size: 1.05em; color: #333333; margin-top: 2px; }
-        
-        .content { flex: 1; padding: 35px; overflow-y: auto; }
+        .userInfo p { font-size: 0.86em; color: var(--muted); }
+        .userInfo strong { display: block; font-size: 1em; color: var(--text); margin-top: 2px; }
+
+        .content { flex: 1; padding: 32px 36px; overflow-y: auto; }
         .section { display: none; }
         .section.active { display: block; }
-        
-        .card { background: white; border-radius: 12px; padding: 30px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-        .card h3 { font-size: 1.3em; font-family: 'Poppins', sans-serif; font-weight: 600; margin-bottom: 25px; color: #333333; }
-        
-        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 15px; }
-        .stat { background: #F5F5FA; padding: 20px; border-radius: 10px; border-left: 4px solid #E94D9A; }
-        .stat strong { display: block; color: #404469; font-size: 1.8em; margin-bottom: 5px; }
-        .stat p { color: #777777; font-size: 0.9em; }
-        
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th { background: #F5F5FA; padding: 12px; text-align: left; font-weight: 600; font-size: 0.9em; color: #333333; border-bottom: 2px solid #E5E5E5; }
-        td { padding: 14px 12px; border-bottom: 1px solid #E5E5E5; }
-        
-        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8em; font-weight: 600; }
+
+        .card { background: var(--surface); border-radius: 16px; padding: 28px; margin-bottom: 24px; border: 1px solid #ECEEF5; box-shadow: 0 1px 3px rgba(64,68,105,0.04), 0 8px 22px rgba(64,68,105,0.05); }
+        .card h3 { font-size: 1.2em; font-family: 'Poppins', sans-serif; font-weight: 600; margin-bottom: 22px; color: var(--text); }
+
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-top: 12px; }
+        .stat { background: var(--soft); padding: 22px; border-radius: 14px; border-left: 4px solid var(--accent); }
+        .stat strong { display: block; color: var(--primary); font-size: 1.9em; margin-bottom: 4px; font-family: 'Poppins', sans-serif; }
+        .stat p { color: var(--muted); font-size: 0.9em; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+        th { background: var(--soft); padding: 12px 14px; text-align: left; font-weight: 600; font-size: 0.85em; color: var(--muted); border-bottom: 1px solid var(--line); }
+        td { padding: 14px; border-bottom: 1px solid #F0F1F6; }
+        tbody tr:hover { background: #FAFAFD; }
+
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.8em; font-weight: 600; }
         .badge-active { background: #D1FAE5; color: #065F46; }
         .badge-inactive { background: #FEE2E2; color: #991B1B; }
-        
-        .btn { display: inline-block; padding: 10px 16px; background: #404469; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease; font-size: 0.9em; margin: 5px 5px 5px 0; }
-        .btn:hover { background: #E94D9A; }
+
+        .btn { display: inline-block; padding: 10px 18px; background: var(--primary); color: white; border: none; border-radius: 999px; cursor: pointer; font-weight: 600; transition: all 0.25s ease; font-size: 0.88em; margin: 5px 5px 5px 0; box-shadow: 0 4px 12px rgba(64,68,105,0.18); }
+        .btn:hover { background: var(--accent); box-shadow: 0 4px 12px rgba(233,77,154,0.28); }
         .btn svg { width: 12px; height: 12px; display: inline; margin-right: 4px; vertical-align: middle; }
-        
-        .blockItem { background: #F5F5FA; padding: 16px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #404469; display: flex; justify-content: space-between; align-items: center; }
-        .blockInfo strong { display: block; color: #333333; margin-bottom: 4px; }
-        .blockInfo p { font-size: 0.9em; color: #777777; }
-        
-        .empty { text-align: center; padding: 40px; color: #999999; }
-        
+
+        .blockItem { background: var(--soft); padding: 16px 18px; border-radius: 14px; margin-bottom: 12px; border-left: 4px solid var(--primary); display: flex; justify-content: space-between; align-items: center; }
+        .blockInfo strong { display: block; color: var(--text); margin-bottom: 4px; }
+        .blockInfo p { font-size: 0.9em; color: var(--muted); }
+
+        .empty { text-align: center; padding: 40px; color: #9CA3B8; }
+
         input[type="text"], input[type="password"] { font-family: 'Inter', sans-serif; }
+
+        @media (max-width: 800px) {
+            .app { flex-direction: column; height: auto; min-height: 100vh; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--line); }
+            .content, .header { padding: 20px; }
+        }
     </style>
 </head>
 <body>
@@ -135,7 +159,7 @@
 <div id="app" class="app">
     <div class="sidebar">
         <div class="sidebarLogo">
-            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAYAAABw0pVAAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAOxAAADsQBlSsOGwAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAAHWSURBVHic7dkxaiMxDAbg70vgJ/AjuAjcxRXk7uCa3F1SuDiY9jgwWF9hwWBhwZxhGYaBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgf/wA+H0Ub8xyL5pAAAAAElFTkSuQmCC" alt="IMPULSA RH" style="height: 40px; object-fit: contain;">
+            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAIAAAD/gAIDAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAFYGlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSfvu78nIGlkPSdXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQnPz4KPHg6eG1wbWV0YSB4bWxuczp4PSdhZG9iZTpuczptZXRhLyc+CjxyZGY6UkRGIHhtbG5zOnJkZj0naHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyc+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczpBdHRyaWI9J2h0dHA6Ly9ucy5hdHRyaWJ1dGlvbi5jb20vYWRzLzEuMC8nPgogIDxBdHRyaWI6QWRzPgogICA8cmRmOlNlcT4KICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0nUmVzb3VyY2UnPgogICAgIDxBdHRyaWI6Q3JlYXRlZD4yMDI2LTA4LTA0PC9BdHRyaWI6Q3JlYXRlZD4KICAgICA8QXR0cmliOkRhdGE+eyZxdW90O2RvYyZxdW90OzomcXVvdDtEQUhNLUY4eTBDdyZxdW90OywmcXVvdDt1c2VyJnF1b3Q7OiZxdW90O1VBRU1xSlZoZndnJnF1b3Q7LCZxdW90O2JyYW5kJnF1b3Q7OiZxdW90O0VxdWlwbyBkZSBQYXVsYSBNb250ZSZxdW90O308L0F0dHJpYjpEYXRhPgogICAgIDxBdHRyaWI6RXh0SWQ+YzdkYTI5YWMtN2RhZC00MTcxLTkyY2MtZDgxODQzZWRkMzY0PC9BdHRyaWI6RXh0SWQ+CiAgICAgPEF0dHJpYjpGYklkPjUyNTI2NTkxNDE3OTU4MDwvQXR0cmliOkZiSWQ+CiAgICAgPEF0dHJpYjpUb3VjaFR5cGU+MjwvQXR0cmliOlRvdWNoVHlwZT4KICAgIDwvcmRmOmxpPgogICA8L3JkZjpTZXE+CiAgPC9BdHRyaWI6QWRzPgogPC9yZGY6RGVzY3JpcHRpb24+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczpkYz0naHR0cDovL3B1cmwub3JnL2RjL2Vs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" alt="Logo PM" style="height: 40px; width: 40px; object-fit: contain;"><span>IMPULSA RH</span>
         </div>
         <div id="adminMenu" class="sidebarSection">
             <div class="sidebarTitle">Menú Admin</div>
@@ -372,7 +396,7 @@
                     
                     // Renderizar dropdown del participante
                     html += `
-                    <div style="background: #F5F5FA; border-radius: 8px; margin-bottom: 12px; overflow: hidden;">
+                    <div style="background: #F5F5FA; border-radius: 12px; margin-bottom: 12px; overflow: hidden;">
                         <div style="padding: 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="togglePractDropdown('${uniqueId}')">
                             <div>
                                 <strong style="font-size: 1.05em;">${p.first_name} ${p.last_name}</strong>
@@ -380,7 +404,7 @@
                             </div>
                             <span style="color: #404469; font-weight: 600; font-size: 1.2em;" id="arrow-${uniqueId}">▶</span>
                         </div>
-                        <div id="${uniqueId}" style="display: none; background: white; border-top: 1px solid #E5E5EA;">
+                        <div id="${uniqueId}" style="display: none; background: white; border-top: 1px solid #E6E8F0;">
                     `;
                     
                     // Listar evaluaciones del participante
@@ -396,7 +420,7 @@
                             const isGraded = !!grade;
                             
                             html += `
-                            <div style="padding: 12px 15px; border-bottom: 1px solid #F0F0F0;">
+                            <div style="padding: 12px 15px; border-bottom: 1px solid #F0F1F6;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                                     <div>
                                         <strong>${block.name}</strong><br>
@@ -500,15 +524,15 @@
         modal.style.cssText = `position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;`;
         
         modal.innerHTML = `
-            <div style="background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 450px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+            <div style="background: white; padding: 30px; border-radius: 16px; width: 90%; max-width: 450px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
                 <h3 style="margin-bottom: 20px; color: #333;">Establecer Contraseña</h3>
-                <div style="background: #F5F5FA; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <div style="background: #F5F5FA; padding: 15px; border-radius: 12px; margin-bottom: 20px;">
                     <p style="margin: 5px 0; color: #666;"><strong>Participante:</strong> ${fullName}</p>
                     <p style="margin: 5px 0; color: #666;"><strong>Usuario:</strong> ${username}</p>
                 </div>
                 <div style="margin-bottom: 20px;">
                     <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">Nueva Contraseña:</label>
-                    <input type="password" id="practNewPwd" placeholder="Ingresa la contraseña" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                    <input type="password" id="practNewPwd" placeholder="Ingresa la contraseña" style="width: 100%; padding: 10px; border: 1px solid #D9DCE8; border-radius: 10px;">
                 </div>
                 <div style="margin-bottom: 20px;">
                     <label style="display: flex; align-items: center; cursor: pointer;">
@@ -517,8 +541,8 @@
                     </label>
                 </div>
                 <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #ddd; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Cancelar</button>
-                    <button id="btnGuardarPractPwd" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">✅ Guardar</button>
+                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #D9DCE8; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">Cancelar</button>
+                    <button id="btnGuardarPractPwd" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">✅ Guardar</button>
                 </div>
             </div>
         `;
@@ -572,23 +596,23 @@
         modal.style.cssText = `position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;`;
         
         modal.innerHTML = `
-            <div style="background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+            <div style="background: white; padding: 30px; border-radius: 16px; width: 90%; max-width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
                 <h3 style="margin-bottom: 20px; color: #333;">Crear Participante</h3>
                 <div style="margin-bottom: 15px;">
                     <label style="display: block; font-weight: 600; margin-bottom: 5px; color: #333;">Nombre:</label>
-                    <input type="text" id="practName" placeholder="Juan" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                    <input type="text" id="practName" placeholder="Juan" style="width: 100%; padding: 10px; border: 1px solid #D9DCE8; border-radius: 10px;">
                 </div>
                 <div style="margin-bottom: 15px;">
                     <label style="display: block; font-weight: 600; margin-bottom: 5px; color: #333;">Apellido:</label>
-                    <input type="text" id="practLname" placeholder="Pérez" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                    <input type="text" id="practLname" placeholder="Pérez" style="width: 100%; padding: 10px; border: 1px solid #D9DCE8; border-radius: 10px;">
                 </div>
                 <div style="margin-bottom: 20px;">
                     <label style="display: block; font-weight: 600; margin-bottom: 5px; color: #333;">Usuario:</label>
-                    <input type="text" id="practUser" placeholder="juan.perez" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                    <input type="text" id="practUser" placeholder="juan.perez" style="width: 100%; padding: 10px; border: 1px solid #D9DCE8; border-radius: 10px;">
                 </div>
                 <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #ddd; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Cancelar</button>
-                    <button id="btnCreatePract" style="padding: 10px 20px; background: #404469; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Crear</button>
+                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #D9DCE8; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">Cancelar</button>
+                    <button id="btnCreatePract" style="padding: 10px 20px; background: #404469; color: white; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">Crear</button>
                 </div>
             </div>
         `;
@@ -716,26 +740,26 @@
         
         let questionsHtml = '';
         existingQuestions?.forEach((q, idx) => {
-            questionsHtml += `<div style="background: #F5F5FA; padding: 12px; border-radius: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+            questionsHtml += `<div style="background: #F5F5FA; padding: 12px; border-radius: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
                 <div><strong>${idx + 1}. ${q.question_text}</strong><p style="font-size: 0.8em; color: #777;">${q.question_type}</p></div>
                 <button class="btn" style="padding: 4px 8px; font-size: 0.75em; background: #DC2626;" onclick="deleteQuestion(${q.id}, ${blockId})">Eliminar</button>
             </div>`;
         });
         
         const modal_html = `
-            <div style="background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 600px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); margin: 20px auto;">
+            <div style="background: white; padding: 30px; border-radius: 16px; width: 90%; max-width: 600px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); margin: 20px auto;">
                 <h3 style="margin-bottom: 20px; color: #333;">Administrar Preguntas - ${blockName}</h3>
                 
-                <div style="max-height: 300px; overflow-y: auto; margin-bottom: 20px; border: 1px solid #E5E5E5; padding: 15px; border-radius: 6px;">
+                <div style="max-height: 300px; overflow-y: auto; margin-bottom: 20px; border: 1px solid #E6E8F0; padding: 15px; border-radius: 10px;">
                     ${questionsHtml || '<p style="color: #999; text-align: center;">Sin preguntas aún</p>'}
                 </div>
                 
-                <div style="background: #F5F5FA; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <div style="background: #F5F5FA; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
                     <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">Pregunta:</label>
-                    <textarea id="newQuestion" placeholder="Escribe la pregunta..." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-family: Arial; height: 80px; resize: vertical;"></textarea>
+                    <textarea id="newQuestion" placeholder="Escribe la pregunta..." style="width: 100%; padding: 10px; border: 1px solid #D9DCE8; border-radius: 10px; font-family: Arial; height: 80px; resize: vertical;"></textarea>
                     
                     <label style="display: block; font-weight: 600; margin-top: 12px; margin-bottom: 8px; color: #333;">Tipo:</label>
-                    <select id="questionType" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                    <select id="questionType" style="width: 100%; padding: 10px; border: 1px solid #D9DCE8; border-radius: 10px;">
                         <option value="short_text">Respuesta Corta</option>
                         <option value="long_text">Respuesta Larga</option>
                         <option value="multiple_choice">Opción Múltiple</option>
@@ -748,7 +772,7 @@
                 </div>
                 
                 <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #ddd; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Cerrar</button>
+                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #D9DCE8; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">Cerrar</button>
                 </div>
             </div>
         `;
@@ -833,7 +857,7 @@
                     });
                     const modsText = assignedBlocks.length ? assignedBlocks.join(', ') : '<span style="color: #999;">Sin asignar</span>';
                     
-                    html += `<tr style="border-bottom: 1px solid #E5E5E5;"><td style="padding: 14px;"><strong>${p.first_name} ${p.last_name}</strong></td><td style="padding: 14px;">${p.username}</td><td style="padding: 14px;"><span style="background: ${badgeColor}; color: ${textColor}; padding: 4px 10px; border-radius: 20px; font-size: 0.85em; font-weight: 600;">${estado}</span></td><td style="padding: 14px; font-size: 0.9em;">${modsText}</td><td style="padding: 14px;"><button class="btn" style="background: ${btnColor}; padding: 6px 10px; font-size: 0.75em; margin-right: 4px;" onclick="togglePractState('${p.id}', ${!p.is_active})"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>${btnText}</button><button class="btn" style="background: #404469; padding: 6px 10px; font-size: 0.75em;" onclick="showPractChangePasswordModal('${p.id}', '${p.username}', '${p.first_name} ${p.last_name}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Pwd</button></td></tr>`;
+                    html += `<tr style="border-bottom: 1px solid #E6E8F0;"><td style="padding: 14px;"><strong>${p.first_name} ${p.last_name}</strong></td><td style="padding: 14px;">${p.username}</td><td style="padding: 14px;"><span style="background: ${badgeColor}; color: ${textColor}; padding: 4px 10px; border-radius: 20px; font-size: 0.85em; font-weight: 600;">${estado}</span></td><td style="padding: 14px; font-size: 0.9em;">${modsText}</td><td style="padding: 14px;"><button class="btn" style="background: ${btnColor}; padding: 6px 10px; font-size: 0.75em; margin-right: 4px;" onclick="togglePractState('${p.id}', ${!p.is_active})"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>${btnText}</button><button class="btn" style="background: #404469; padding: 6px 10px; font-size: 0.75em;" onclick="showPractChangePasswordModal('${p.id}', '${p.username}', '${p.first_name} ${p.last_name}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Pwd</button></td></tr>`;
                 });
             } else {
                 html += '<tr><td colspan="5" style="text-align: center; padding: 20px; color: #999;">Sin participantes</td></tr>';
@@ -851,15 +875,15 @@
         modal.style.cssText = `position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;`;
         
         modal.innerHTML = `
-            <div style="background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 450px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+            <div style="background: white; padding: 30px; border-radius: 16px; width: 90%; max-width: 450px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
                 <h3 style="margin-bottom: 20px; color: #333;">Cambiar Contraseña de Admin</h3>
-                <div style="background: #F5F5FA; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <div style="background: #F5F5FA; padding: 15px; border-radius: 12px; margin-bottom: 20px;">
                     <p style="margin: 5px 0; color: #666;"><strong>Nombre:</strong> ${currentUser.full_name}</p>
                     <p style="margin: 5px 0; color: #666;"><strong>Email:</strong> ${currentUser.email}</p>
                 </div>
                 <div style="margin-bottom: 20px;">
                     <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">Nueva Contraseña:</label>
-                    <input type="password" id="adminNewPwd" placeholder="Ingresa la contraseña" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                    <input type="password" id="adminNewPwd" placeholder="Ingresa la contraseña" style="width: 100%; padding: 10px; border: 1px solid #D9DCE8; border-radius: 10px;">
                 </div>
                 <div style="margin-bottom: 20px;">
                     <label style="display: flex; align-items: center; cursor: pointer;">
@@ -868,8 +892,8 @@
                     </label>
                 </div>
                 <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #ddd; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Cancelar</button>
-                    <button id="btnGuardarAdminPwd" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">✅ Guardar</button>
+                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #D9DCE8; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">Cancelar</button>
+                    <button id="btnGuardarAdminPwd" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">✅ Guardar</button>
                 </div>
             </div>
         `;
@@ -917,12 +941,12 @@
         modal.style.cssText = `position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; overflow-y: auto;`;
         
         let html = `
-            <div style="background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 600px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); margin: 20px auto;">
+            <div style="background: white; padding: 30px; border-radius: 16px; width: 90%; max-width: 600px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); margin: 20px auto;">
                 <h3 style="margin-bottom: 20px; color: #333;">Asignar Módulos/Bloques a Participante</h3>
                 
                 <div style="margin-bottom: 20px;">
                     <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">Seleccionar Participante:</label>
-                    <select id="practToAssign" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                    <select id="practToAssign" style="width: 100%; padding: 10px; border: 1px solid #D9DCE8; border-radius: 10px;">
                         <option value="">-- Elige un participante --</option>
         `;
         
@@ -934,7 +958,7 @@
                     </select>
                 </div>
                 
-                <div style="margin-bottom: 20px; max-height: 400px; overflow-y: auto; border: 1px solid #E5E5E5; border-radius: 6px; padding: 15px;">
+                <div style="margin-bottom: 20px; max-height: 400px; overflow-y: auto; border: 1px solid #E6E8F0; border-radius: 10px; padding: 15px;">
         `;
         
         mods?.forEach(m => {
@@ -952,8 +976,8 @@
                 </div>
                 
                 <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #ddd; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Cancelar</button>
-                    <button id="btnAssign" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">✅ Asignar</button>
+                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #D9DCE8; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">Cancelar</button>
+                    <button id="btnAssign" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">✅ Asignar</button>
                 </div>
             </div>
         `;
@@ -1105,21 +1129,21 @@
         modal.style.cssText = `position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;`;
         
         modal.innerHTML = `
-            <div style="background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 450px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+            <div style="background: white; padding: 30px; border-radius: 16px; width: 90%; max-width: 450px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
                 <h3 style="margin-bottom: 20px; color: #333;">Subir Respuesta</h3>
-                <div style="background: #F5F5FA; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <div style="background: #F5F5FA; padding: 15px; border-radius: 12px; margin-bottom: 20px;">
                     <p style="margin: 0; color: #666;"><strong>Actividad:</strong> ${activityName}</p>
                 </div>
                 
                 <div style="margin-bottom: 20px;">
                     <label style="display: block; font-weight: 600; margin-bottom: 10px; color: #333;">Selecciona archivo PDF:</label>
-                    <input type="file" id="pdfFile" accept=".pdf" style="display: block; width: 100%; padding: 10px; border: 2px dashed #404469; border-radius: 6px; cursor: pointer;">
+                    <input type="file" id="pdfFile" accept=".pdf" style="display: block; width: 100%; padding: 10px; border: 2px dashed #404469; border-radius: 999px; cursor: pointer;">
                     <p style="font-size: 0.85em; color: #777; margin-top: 8px;">Solo archivos PDF (máximo 10MB)</p>
                 </div>
                 
                 <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #ddd; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Cancelar</button>
-                    <button id="btnUploadPdf" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">✅ Subir</button>
+                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #D9DCE8; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">Cancelar</button>
+                    <button id="btnUploadPdf" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">✅ Subir</button>
                 </div>
             </div>
         `;
@@ -1256,7 +1280,7 @@
                     const percentage = score.maxPoints > 0 ? Math.round((score.totalPoints / score.maxPoints) * 100) : 0;
                     
                     html += `
-                    <div style="background: #F5F5FA; padding: 15px; border-radius: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="background: #F5F5FA; padding: 15px; border-radius: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
                         <div>
                             <strong style="font-size: 1.05em;">${p.first_name} ${p.last_name}</strong>
                             <span style="color: #777; font-size: 0.9em; margin-left: 10px;">${p.username}</span>
@@ -1296,7 +1320,7 @@
             const modal = document.createElement('div');
             modal.style.cssText = `position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; overflow-y: auto;`;
             
-            let formHtml = `<div style="background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 900px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); margin: 20px auto;">
+            let formHtml = `<div style="background: white; padding: 30px; border-radius: 16px; width: 90%; max-width: 900px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); margin: 20px auto;">
                 <h3 style="margin-bottom: 10px; color: #333;">Calificar: ${practName}</h3>
                 <p style="color: #777; margin-bottom: 25px;"><strong>${blockName}</strong> (Total: ${activities.reduce((sum, a) => sum + a.max_points, 0)} puntos)</p>`;
             
@@ -1308,7 +1332,7 @@
                 const activityRubrics = rubrics?.filter(r => r.activity_id === act.id) || [];
                 const activityId = act.id;
                 
-                formHtml += `<div style="margin-bottom: 25px; padding: 20px; background: #F5F5FA; border-radius: 8px; border-left: 4px solid #E94D9A;">
+                formHtml += `<div style="margin-bottom: 25px; padding: 20px; background: #F5F5FA; border-radius: 12px; border-left: 4px solid #E94D9A;">
                     <strong style="display: block; margin-bottom: 12px; color: #333; font-size: 1.05em;">Actividad ${act.activity_number}: ${act.activity_name} (${act.max_points} pts)</strong>
                     
                     <div style="display: flex; gap: 20px; margin-bottom: 15px;">
@@ -1329,7 +1353,7 @@
                         ? `${rubric.points_max}` 
                         : `${rubric.points_min}-${rubric.points_max}`;
                     
-                    formHtml += `<label style="display: flex; align-items: center; padding: 10px; border: 2px ${isSelected ? 'solid #E94D9A' : 'solid #ddd'}; border-radius: 6px; cursor: pointer; background: ${isSelected ? '#fff5fb' : 'white'};">
+                    formHtml += `<label style="display: flex; align-items: center; padding: 10px; border: 2px ${isSelected ? 'solid #E94D9A' : 'solid #D9DCE8'}; border-radius: 999px; cursor: pointer; background: ${isSelected ? '#fff5fb' : 'white'};">
                         <input type="radio" name="rubric_${activityId}" value="${rubric.id}" ${isSelected ? 'checked' : ''} onchange="updateRubricSelection(${activityId}, ${rubric.id}, ${rubric.points_max})" style="margin-right: 8px; cursor: pointer;">
                         <div style="font-size: 0.8em;">
                             <strong>${rubric.level_name}</strong><br>
@@ -1346,14 +1370,14 @@
                 </div>`;
             });
             
-            formHtml += `<div style="background: #E8F5E9; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+            formHtml += `<div style="background: #E8F5E9; padding: 15px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
                 <span style="color: #333; font-weight: 600;">TOTAL PUNTOS ASIGNADOS:</span>
                 <span id="totalScore" style="font-size: 1.3em; font-weight: 700; color: #059669;">0</span>
             </div>
             
             <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #ddd; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Cancelar</button>
-                <button id="btnSaveGrades" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">✅ Guardar Calificaciones</button>
+                <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #D9DCE8; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">Cancelar</button>
+                <button id="btnSaveGrades" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">✅ Guardar Calificaciones</button>
             </div></div>`;
             
             modal.innerHTML = formHtml;
