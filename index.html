@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMPULSA RH - Portal de Evaluaciones</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #404469;
+            --accent: #E94D9A;
+            --accent-dark: #B42368;
+            --accent-soft: #FCE7F2;
+            --bg: #EEF0F6;
+            --surface: #FFFFFF;
+            --soft: #F5F5FA;
+            --text: #333333;
+            --muted: #777777;
+            --line: #E6E8F0;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CFD2E0; border-radius: 999px; }
+
+        /* SELECCIÓN DE PERFIL */
+        .roleSelect { display: flex; min-height: 100vh; background: var(--bg); padding: 40px 20px; flex-direction: column; justify-content: center; align-items: center; }
+        .roleSelect.hidden { display: none; }
+        .roleSelect h1 { color: var(--primary); font-size: 2.4em; margin-bottom: 10px; font-family: 'Poppins', sans-serif; font-weight: 700; }
+        .roleSelect p { color: var(--muted); font-size: 1.05em; margin-bottom: 56px; text-align: center; max-width: 600px; }
+        .roleCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px; max-width: 900px; width: 100%; }
+        .roleCard { background: var(--surface); padding: 40px 32px; border-radius: 16px; text-align: center; cursor: pointer; transition: all 0.25s ease; border: 1px solid var(--line); box-shadow: 0 2px 10px rgba(64,68,105,0.06); }
+        .roleCard:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(64,68,105,0.14); border-color: transparent; }
+        .roleCard .icon { width: 64px; height: 64px; margin: 0 auto 20px; background: var(--primary); border-radius: 50%; padding: 15px; }
+        .roleCard svg { width: 100%; height: 100%; fill: white; }
+        .roleCard h3 { font-size: 1.25em; margin-bottom: 10px; font-family: 'Poppins', sans-serif; font-weight: 600; color: var(--text); }
+        .roleCard p { color: var(--muted); font-size: 0.93em; margin-bottom: 24px; }
+        .roleCard .arrow { display: inline-flex; width: 40px; height: 40px; background: var(--primary); border-radius: 50%; color: white; align-items: center; justify-content: center; font-size: 1.1em; transition: all 0.25s ease; }
+        .roleCard:hover .arrow { background: var(--accent); }
+
+        /* LOGIN */
+        .loginPage { position: fixed; top: 0; left: 0; width: 100%; height: 100%; min-height: 100vh; background: var(--bg); align-items: center; justify-content: center; padding: 20px; z-index: 1000; display: none; visibility: hidden; opacity: 0; pointer-events: none; }
+        .loginPage.active { display: flex; visibility: visible; opacity: 1; pointer-events: auto; }
+        .loginContainer { background: var(--surface); border-radius: 16px; box-shadow: 0 16px 44px rgba(64,68,105,0.16); max-width: 420px; width: 100%; padding: 150px 40px 40px; position: relative; overflow: hidden; }
+        .loginContainer::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 128px; background: var(--primary); border-radius: 16px 16px 0 0; }
+        .loginContainer::after { content: ''; position: absolute; top: 96px; left: 0; right: 0; height: 60px; background: var(--surface); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+        .backBtn { position: absolute; top: 14px; left: 14px; z-index: 2; background: rgba(255,255,255,0.15); border: none; font-size: 0.9em; cursor: pointer; color: white; padding: 6px 12px; border-radius: 999px; }
+        .backBtn:hover { background: rgba(255,255,255,0.28); }
+        .loginContainer h2 { position: relative; z-index: 1; font-family: 'Poppins', sans-serif; font-size: 1.6em; margin-bottom: 26px; color: var(--primary); text-align: center; font-weight: 600; }
+        .formGroup { margin-bottom: 18px; position: relative; z-index: 1; }
+        .formGroup label { display: block; font-size: 0.88em; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+        .formGroup input { width: 100%; padding: 12px 16px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 0.97em; font-family: 'Inter', sans-serif; background: var(--soft); transition: all 0.25s ease; }
+        .formGroup input:focus { outline: none; border-color: var(--primary); background: var(--surface); }
+        .error { background: #FEE2E2; color: #B91C1C; padding: 12px 14px; border-radius: 12px; margin-bottom: 18px; font-size: 0.9em; display: none; position: relative; z-index: 1; }
+        .error.show { display: block; }
+        .btnLogin { width: 100%; padding: 13px; background: var(--primary); color: white; border: none; border-radius: 999px; font-size: 0.98em; font-weight: 600; font-family: 'Poppins', sans-serif; cursor: pointer; transition: all 0.25s ease; margin-top: 10px; position: relative; z-index: 1; box-shadow: 0 8px 20px rgba(64,68,105,0.22); }
+        .btnLogin:hover { background: var(--accent); box-shadow: 0 8px 20px rgba(233,77,154,0.3); }
+
+        /* APP */
+        .app { display: none; height: 100vh; flex-direction: row; background: var(--bg); }
+        .app.active { display: flex; }
+        .sidebar { width: 260px; background: var(--surface); padding: 24px 18px; overflow-y: auto; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+        .sidebarLogo { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; padding: 4px 12px 20px; border-bottom: 1px solid var(--line); font-family: 'Poppins', sans-serif; font-size: 1.1em; font-weight: 700; color: var(--primary); }
+        .sidebarSection { margin-bottom: 22px; display: none; }
+        .sidebarSection.active { display: block; }
+        .sidebarTitle { font-size: 0.7em; text-transform: uppercase; letter-spacing: 0.08em; color: #9CA3B8; padding: 0 12px; margin-bottom: 8px; font-weight: 600; }
+        .sidebarItem { padding: 11px 14px; border-radius: 12px; cursor: pointer; transition: all 0.2s ease; font-size: 0.94em; margin-bottom: 4px; color: #6B6F85; font-weight: 500; }
+        .sidebarItem:hover { background: var(--soft); color: var(--primary); }
+        .sidebarItem.active { background: var(--accent-soft); color: var(--accent-dark); font-weight: 600; }
+        .sidebarLogout { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); }
+        .btnLogout { width: 100%; padding: 11px; background: var(--surface); color: var(--primary); border: 1.5px solid #D7D9E6; border-radius: 999px; cursor: pointer; font-weight: 600; transition: all 0.25s ease; }
+        .btnLogout:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .mainContent { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+        .header { background: var(--surface); padding: 22px 36px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 1.6em; font-family: 'Poppins', sans-serif; font-weight: 700; color: var(--text); }
+        .userInfo { text-align: right; }
+        .userInfo p { font-size: 0.86em; color: var(--muted); }
+        .userInfo strong { display: block; font-size: 1em; color: var(--text); margin-top: 2px; }
+
+        .content { flex: 1; padding: 32px 36px; overflow-y: auto; }
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .card { background: var(--surface); border-radius: 16px; padding: 28px; margin-bottom: 24px; border: 1px solid #ECEEF5; box-shadow: 0 1px 3px rgba(64,68,105,0.04), 0 8px 22px rgba(64,68,105,0.05); }
+        .card h3 { font-size: 1.2em; font-family: 'Poppins', sans-serif; font-weight: 600; margin-bottom: 22px; color: var(--text); }
+
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-top: 12px; }
+        .stat { background: var(--soft); padding: 22px; border-radius: 14px; border-left: 4px solid var(--accent); }
+        .stat strong { display: block; color: var(--primary); font-size: 1.9em; margin-bottom: 4px; font-family: 'Poppins', sans-serif; }
+        .stat p { color: var(--muted); font-size: 0.9em; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+        th { background: var(--soft); padding: 12px 14px; text-align: left; font-weight: 600; font-size: 0.85em; color: var(--muted); border-bottom: 1px solid var(--line); }
+        td { padding: 14px; border-bottom: 1px solid #F0F1F6; }
+        tbody tr:hover { background: #FAFAFD; }
+
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.8em; font-weight: 600; }
+        .badge-active { background: #D1FAE5; color: #065F46; }
+        .badge-inactive { background: #FEE2E2; color: #991B1B; }
+
+        .btn { display: inline-block; padding: 10px 18px; background: var(--primary); color: white; border: none; border-radius: 999px; cursor: pointer; font-weight: 600; transition: all 0.25s ease; font-size: 0.88em; margin: 5px 5px 5px 0; box-shadow: 0 4px 12px rgba(64,68,105,0.18); }
+        .btn:hover { background: var(--accent); box-shadow: 0 4px 12px rgba(233,77,154,0.28); }
+        .btn svg { width: 12px; height: 12px; display: inline; margin-right: 4px; vertical-align: middle; }
+
+        .blockItem { background: var(--soft); padding: 16px 18px; border-radius: 14px; margin-bottom: 12px; border-left: 4px solid var(--primary); display: flex; justify-content: space-between; align-items: center; }
+        .blockInfo strong { display: block; color: var(--text); margin-bottom: 4px; }
+        .blockInfo p { font-size: 0.9em; color: var(--muted); }
+
+        .empty { text-align: center; padding: 40px; color: #9CA3B8; }
+
+        input[type="text"], input[type="password"] { font-family: 'Inter', sans-serif; }
+
+        @media (max-width: 800px) {
+            .app { flex-direction: column; height: auto; min-height: 100vh; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--line); }
+            .content, .header { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="roleSelect" class="roleSelect">
+    <h1>IMPULSA RH</h1>
+    <p>Portal de Evaluaciones - Selecciona tu tipo de acceso</p>
+    <div class="roleCards">
+        <div class="roleCard" onclick="selectRole('admin')">
+            <div class="icon">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+            </div>
+            <h3>Administrador</h3>
+            <p>Gestiona participantes y publica contenido</p>
+            <div class="arrow">→</div>
+        </div>
+        <div class="roleCard" onclick="selectRole('practicante')">
+            <div class="icon">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg>
+            </div>
+            <h3>Practicante</h3>
+            <p>Accede a tus evaluaciones y avances</p>
+            <div class="arrow">→</div>
+        </div>
+    </div>
+</div>
+
+<div id="loginPage" class="loginPage">
+    <div class="loginContainer">
+        <button class="backBtn" onclick="backToRole()">← Atrás</button>
+        <h2 id="loginTitle">Acceso</h2>
+        <div class="error" id="errorMsg"></div>
+        <div class="formGroup"><label>Usuario o Email</label><input type="text" id="email" placeholder="julieta.garcia o tu@email.com"></div>
+        <div class="formGroup"><label>Contraseña</label><input type="password" id="password" placeholder="Tu contraseña"></div>
+        <button class="btnLogin" onclick="doLogin()">Ingresar</button>
+    </div>
+</div>
+
+<div id="app" class="app">
+    <div class="sidebar">
+        <div class="sidebarLogo">
+            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAIAAAD/gAIDAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAFYGlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSfvu78nIGlkPSdXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQnPz4KPHg6eG1wbWV0YSB4bWxuczp4PSdhZG9iZTpuczptZXRhLyc+CjxyZGY6UkRGIHhtbG5zOnJkZj0naHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyc+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczpBdHRyaWI9J2h0dHA6Ly9ucy5hdHRyaWJ1dGlvbi5jb20vYWRzLzEuMC8nPgogIDxBdHRyaWI6QWRzPgogICA8cmRmOlNlcT4KICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0nUmVzb3VyY2UnPgogICAgIDxBdHRyaWI6Q3JlYXRlZD4yMDI2LTA4LTA0PC9BdHRyaWI6Q3JlYXRlZD4KICAgICA8QXR0cmliOkRhdGE+eyZxdW90O2RvYyZxdW90OzomcXVvdDtEQUhNLUY4eTBDdyZxdW90OywmcXVvdDt1c2VyJnF1b3Q7OiZxdW90O1VBRU1xSlZoZndnJnF1b3Q7LCZxdW90O2JyYW5kJnF1b3Q7OiZxdW90O0VxdWlwbyBkZSBQYXVsYSBNb250ZSZxdW90O308L0F0dHJpYjpEYXRhPgogICAgIDxBdHRyaWI6RXh0SWQ+YzdkYTI5YWMtN2RhZC00MTcxLTkyY2MtZDgxODQzZWRkMzY0PC9BdHRyaWI6RXh0SWQ+CiAgICAgPEF0dHJpYjpGYklkPjUyNTI2NTkxNDE3OTU4MDwvQXR0cmliOkZiSWQ+CiAgICAgPEF0dHJpYjpUb3VjaFR5cGU+MjwvQXR0cmliOlRvdWNoVHlwZT4KICAgIDwvcmRmOmxpPgogICA8L3JkZjpTZXE+CiAgPC9BdHRyaWI6QWRzPgogPC9yZGY6RGVzY3JpcHRpb24+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczpkYz0naHR0cDovL3B1cmwub3JnL2RjL2Vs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" alt="Logo PM" style="height: 40px; width: 40px; object-fit: contain;"><span>IMPULSA RH</span>
+        </div>
+        <div id="adminMenu" class="sidebarSection">
+            <div class="sidebarTitle">Menú Admin</div>
+            <div class="sidebarItem active" onclick="goSection('dash')">Dashboard</div>
+            <div class="sidebarItem" onclick="goSection('pract')">Participantes</div>
+            <div class="sidebarItem" onclick="goSection('mods')">Módulos</div>
+            <div class="sidebarItem" onclick="goSection('grade')">📊 Calificaciones</div>
+            <div class="sidebarItem" onclick="goSection('config')">⚙️ Configuración</div>
+        </div>
+        <div id="practMenu" class="sidebarSection">
+            <div class="sidebarTitle">Menú</div>
+            <div class="sidebarItem active" onclick="goSection('eval')">Evaluaciones</div>
+            <div class="sidebarItem" onclick="goSection('prof')">Mi Perfil</div>
+        </div>
+        <div class="sidebarLogout"><button class="btnLogout" onclick="doLogout()">Salir</button></div>
+    </div>
+    
+    <div class="mainContent">
+        <div class="header">
+            <h1 id="pageTitle">Dashboard</h1>
+            <div class="userInfo"><p>Bienvenido</p><strong id="userName">Usuario</strong></div>
+        </div>
+        
+        <div class="content">
+            <div id="dash" class="section active">
+                <div class="card">
+                    <h3>Resumen general</h3>
+                    <div class="stats">
+                        <div class="stat"><strong id="countPract">0</strong><p>Participantes</p></div>
+                        <div class="stat"><strong id="countMods">0</strong><p>Módulos</p></div>
+                        <div class="stat"><strong id="countBlocks">0</strong><p>Bloques Publicados</p></div>
+                    </div>
+                </div>
+                <div id="dashDetail"></div>
+            </div>
+            
+            <div id="pract" class="section">
+                <div class="card">
+                    <h3>Evaluaciones - Participantes</h3>
+                    <p style="color: #777; font-size: 0.9em; margin-bottom: 15px;">Haz clic en un participante para ver y calificar sus evaluaciones</p>
+                    <div id="practTable"></div>
+                </div>
+            </div>
+            
+            <div id="mods" class="section">
+                <div class="card">
+                    <h3>Módulos y Bloques</h3>
+                    <div id="modsContainer"></div>
+                </div>
+            </div>
+            
+            <div id="grade" class="section">
+                <div class="card">
+                    <h3>📊 Calificar Evaluaciones</h3>
+                    <div id="gradeContainer"></div>
+                </div>
+            </div>
+            
+            <div id="config" class="section">
+                <div class="card">
+                    <h3>📋 Asignar Módulos a Participantes</h3>
+                    <button class="btn" onclick="showAssignModulesModal()">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                        Asignar Módulos
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <h3>👥 Gestión de Participantes</h3>
+                    <button class="btn" style="margin-bottom: 15px;" onclick="showCreatePractitionerModal()">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                        ➕ Agregar Participante
+                    </button>
+                    <div id="configPractTable"></div>
+                </div>
+                
+                <div class="card">
+                    <h3>👤 Información de Administrador</h3>
+                    <div style="background: #F5F5FA; padding: 20px; border-radius: 12px;">
+                        <p style="margin: 10px 0;"><strong>Nombre:</strong> <span id="configAdminName">-</span></p>
+                        <p style="margin: 10px 0;"><strong>Email:</strong> <span id="configAdminEmail">-</span></p>
+                        <button class="btn" style="margin-top: 15px;" onclick="showAdminChangePasswordModal()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            Cambiar Contraseña
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="eval" class="section">
+                <div class="card">
+                    <h3>Mis Evaluaciones</h3>
+                    <div id="evalContainer"></div>
+                </div>
+            </div>
+            
+            <div id="prof" class="section">
+                <div class="card">
+                    <h3>Mi Perfil</h3>
+                    <p><strong>Nombre:</strong> <span id="profName">-</span></p>
+                    <p><strong>Usuario:</strong> <span id="profUser">-</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SUPABASE_URL = 'https://hczhiogytmuzsmfsnpbi.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhjemhpb2d5dG11enNtZnNucGJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU5Nzk1NDAsImV4cCI6MjEwMTU1NTU0MH0.VOQ2KJRps0v24Bd_XC6xWrBx-5yrA_Hk6RMPUFpIbo4';
+    
+    let db = null;
+    let currentUser = null;
+    let allPractitioners = [];
+    
+    function initDB() {
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        console.log('✅ Supabase inicializado');
+    }
+    
+    function selectRole(role) {
+        document.getElementById('roleSelect').classList.add('hidden');
+        document.getElementById('loginPage').classList.add('active');
+        const titles = { admin: 'Administrador', practicante: 'Practicante' };
+        document.getElementById('loginTitle').textContent = `Acceso - ${titles[role]}`;
+    }
+    
+    function backToRole() {
+        document.getElementById('roleSelect').classList.remove('hidden');
+        document.getElementById('loginPage').classList.remove('active');
+        document.getElementById('email').value = '';
+        document.getElementById('password').value = '';
+    }
+    
+    function showError(msg) {
+        const el = document.getElementById('errorMsg');
+        el.textContent = msg;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 5000);
+    }
+    
+    async function doLogin() {
+        const credential = document.getElementById('email').value.trim();
+        const pass = document.getElementById('password').value;
+        
+        if (!credential || !pass) {
+            showError('Completa usuario/email y contraseña');
+            return;
+        }
+        
+        try {
+            let data = null;
+            let error = null;
+            
+            // Primero intenta por email (admin)
+            if (credential.includes('@')) {
+                ({ data, error } = await db.from('users').select('*').eq('email', credential));
+            } else {
+                // Si no tiene @, busca por username (participante)
+                const { data: practData } = await db.from('practitioners').select('user_id').eq('username', credential);
+                if (practData?.length) {
+                    ({ data, error } = await db.from('users').select('*').eq('id', practData[0].user_id));
+                } else {
+                    showError('Usuario no encontrado');
+                    return;
+                }
+            }
+            
+            if (error || !data?.length) {
+                showError('Usuario/Email no encontrado');
+                return;
+            }
+            
+            const user = data[0];
+            if (user.password_hash !== pass) {
+                showError('Contraseña incorrecta');
+                return;
+            }
+            
+            currentUser = user;
+            localStorage.user = JSON.stringify(currentUser);
+            await showApp();
+        } catch (e) {
+            showError('Error: ' + e.message);
+        }
+    }
+    
+    async function showApp() {
+        document.getElementById('loginPage').classList.remove('active');
+        document.getElementById('app').classList.add('active');
+        document.getElementById('userName').textContent = currentUser.full_name;
+        
+        if (currentUser.role === 'admin') {
+            document.getElementById('adminMenu').classList.add('active');
+            await loadDash();
+        } else {
+            document.getElementById('practMenu').classList.add('active');
+            await loadEvals();
+        }
+    }
+    
+    async function loadDash() {
+        try {
+            const { data: pract } = await db.from('practitioners').select('*');
+            const { data: mods } = await db.from('modules').select('*');
+            const { data: blocks } = await db.from('blocks').select('*').eq('is_published', true);
+            
+            document.getElementById('countPract').textContent = pract?.length || 0;
+            document.getElementById('countMods').textContent = mods?.length || 0;
+            document.getElementById('countBlocks').textContent = blocks?.length || 0;
+            await loadDashDetail();
+            
+            await loadPractTable();
+            await loadMods();
+        } catch (e) {
+            console.error('Error:', e);
+        }
+    }
+    
+    async function loadDashDetail() {
+        try {
+            const { data: practs } = await db.from('practitioners').select('*').order('first_name');
+            const { data: assignments } = await db.from('participant_assignments').select('participant_id, block_id');
+            const { data: activities } = await db.from('activities').select('id, block_id, max_points');
+            const { data: responses } = await db.from('activity_responses').select('participant_id, activity_id');
+            const { data: grades } = await db.from('activity_grades').select('participant_id, activity_id, points_awarded');
+
+            const actsByBlock = {};
+            (activities || []).forEach(a => {
+                if (!actsByBlock[a.block_id]) actsByBlock[a.block_id] = [];
+                actsByBlock[a.block_id].push(a);
+            });
+            const sentSet = new Set((responses || []).map(r => r.participant_id + '|' + r.activity_id));
+            const gradeMap = {};
+            (grades || []).forEach(g => { gradeMap[g.participant_id + '|' + g.activity_id] = g.points_awarded; });
+
+            const rows = (practs || []).map(p => {
+                const acts = {};
+                (assignments || []).filter(a => a.participant_id === p.id).forEach(a => {
+                    (actsByBlock[a.block_id] || []).forEach(act => { acts[act.id] = act; });
+                });
+                const list = Object.values(acts);
+                const total = list.length;
+                const maxPts = list.reduce((s, a) => s + (Number(a.max_points) || 0), 0);
+                const sent = list.filter(a => sentSet.has(p.id + '|' + a.id)).length;
+                const graded = list.filter(a => gradeMap[p.id + '|' + a.id] !== undefined).length;
+                const pts = list.reduce((s, a) => s + (Number(gradeMap[p.id + '|' + a.id]) || 0), 0);
+                const avance = total ? Math.round((graded / total) * 100) : 0;
+                return { p, total, sent, graded, pts, maxPts, avance };
+            });
+
+            const activos = rows.filter(r => r.p.is_active);
+            const inactivos = rows.filter(r => !r.p.is_active);
+            const totAct = activos.reduce((s, r) => s + r.total, 0);
+            const totSent = activos.reduce((s, r) => s + r.sent, 0);
+            const totGraded = activos.reduce((s, r) => s + r.graded, 0);
+            const avanceGlobal = totAct ? Math.round((totGraded / totAct) * 100) : 0;
+
+            const bar = (pct, color) => `<div style="background:#ECEEF5;border-radius:999px;height:8px;min-width:120px;overflow:hidden;"><div style="width:${pct}%;background:${color};height:8px;border-radius:999px;"></div></div>`;
+
+            const stat = (valor, etiqueta, color) => `<div class="stat" style="border-left-color:${color};"><strong>${valor}</strong><p>${etiqueta}</p></div>`;
+
+            const ordenados = [...activos, ...inactivos];
+            const filas = ordenados.map(r => {
+                const estado = r.p.is_active
+                    ? '<span class="badge badge-active">Activo</span>'
+                    : '<span class="badge badge-inactive">Inactivo</span>';
+                const opac = r.p.is_active ? '' : 'opacity:0.55;';
+                return `<tr style="${opac}">
+                    <td><strong>${r.p.first_name} ${r.p.last_name}</strong><br><span style="color:#777;font-size:0.85em;">${r.p.username || ''}</span></td>
+                    <td>${estado}</td>
+                    <td style="text-align:center;">${r.sent} / ${r.total}</td>
+                    <td style="text-align:center;">${r.graded} / ${r.total}</td>
+                    <td style="text-align:center;">${r.pts.toFixed(1)} / ${r.maxPts.toFixed(1)}</td>
+                    <td style="min-width:180px;">${bar(r.avance, '#E94D9A')}<span style="font-size:0.85em;color:#777;">${r.avance}%</span></td>
+                </tr>`;
+            }).join('');
+
+            document.getElementById('dashDetail').innerHTML = `
+                <div class="card">
+                    <h3>Indicadores de avance</h3>
+                    <div class="stats">
+                        ${stat(activos.length, 'Practicantes activos', '#059669')}
+                        ${stat(inactivos.length, 'Practicantes inactivos', '#999999')}
+                        ${stat(totSent + ' / ' + totAct, 'Evaluaciones enviadas', '#404469')}
+                        ${stat(totGraded + ' / ' + totAct, 'Evaluaciones calificadas', '#404469')}
+                        ${stat(avanceGlobal + '%', 'Avance global (activos)', '#E94D9A')}
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Seguimiento por practicante</h3>
+                    ${rows.length ? `<table>
+                        <thead><tr>
+                            <th>Practicante</th><th>Estado</th>
+                            <th style="text-align:center;">Enviadas</th>
+                            <th style="text-align:center;">Calificadas</th>
+                            <th style="text-align:center;">Puntos</th>
+                            <th>Avance</th>
+                        </tr></thead>
+                        <tbody>${filas}</tbody>
+                    </table>` : '<div class="empty">Sin practicantes</div>'}
+                </div>
+            `;
+        } catch (e) {
+            console.error('Error dashboard:', e);
+        }
+    }
+
+    async function loadPractTable() {
+        try {
+            const { data: practs } = await db.from('practitioners').select('*').eq('is_active', true).order('first_name');
+            const { data: assignments } = await db.from('participant_assignments').select('participant_id, block_id');
+            const { data: blocks } = await db.from('blocks').select('*');
+            const { data: activities } = await db.from('activities').select('*');
+            const { data: responses } = await db.from('activity_responses').select('*');
+            const { data: grades } = await db.from('activity_grades').select('*');
+            
+            const div = document.getElementById('practTable');
+            let html = '';
+            
+            if (practs?.length && assignments?.length) {
+                practs.forEach(p => {
+                    const practAssignments = assignments.filter(a => a.participant_id === p.id);
+                    const uniqueId = `pract-eval-${p.id}`;
+                    
+                    // Renderizar dropdown del participante
+                    html += `
+                    <div style="background: #F5F5FA; border-radius: 12px; margin-bottom: 12px; overflow: hidden;">
+                        <div style="padding: 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="togglePractDropdown('${uniqueId}')">
+                            <div>
+                                <strong style="font-size: 1.05em;">${p.first_name} ${p.last_name}</strong>
+                                <span style="color: #777; font-size: 0.9em; margin-left: 10px;">${p.username}</span>
+                            </div>
+                            <span style="color: #404469; font-weight: 600; font-size: 1.2em;" id="arrow-${uniqueId}">▶</span>
+                        </div>
+                        <div id="${uniqueId}" style="display: none; background: white; border-top: 1px solid #E6E8F0;">
+                    `;
+                    
+                    // Listar evaluaciones del participante
+                    practAssignments.forEach(a => {
+                        const block = blocks.find(b => b.id === a.block_id);
+                        const blockActivities = activities.filter(act => act.block_id === a.block_id);
+                        
+                        blockActivities.forEach(act => {
+                            const response = responses?.find(r => r.participant_id === p.id && r.activity_id === act.id);
+                            const grade = grades?.find(g => g.participant_id === p.id && g.activity_id === act.id);
+                            
+                            const hasResponse = !!response;
+                            const isGraded = !!grade;
+                            
+                            html += `
+                            <div style="padding: 12px 15px; border-bottom: 1px solid #F0F1F6;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <div>
+                                        <strong>${block.name}</strong><br>
+                                        <span style="color: #777; font-size: 0.85em;">${act.activity_name}</span>
+                                    </div>
+                                    <span style="background: ${isGraded ? '#D1FAE5' : '#FEE2E2'}; color: ${isGraded ? '#065F46' : '#991B1B'}; padding: 4px 8px; border-radius: 4px; font-size: 0.75em; font-weight: 600;">
+                                        ${isGraded ? '✅ Calificado' : '⏳ Pendiente'}
+                                    </span>
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    ${hasResponse ? `<button class="btn" style="background: #3B82F6; padding: 6px 12px; font-size: 0.8em; flex: 1;" onclick="window.open('${response.pdf_url}', '_blank')">
+                                        📄 Ver PDF
+                                    </button>` : `<button class="btn" style="background: #999; padding: 6px 12px; font-size: 0.8em; flex: 1; cursor: not-allowed;" disabled>Sin PDF</button>`}
+                                    <button class="btn" style="background: #E94D9A; padding: 6px 12px; font-size: 0.8em; flex: 1;" onclick="showGradeModal('${p.id}', ${a.block_id}, '${p.first_name} ${p.last_name}', '${block.name}', ${act.id})">
+                                        📝 Calificar
+                                    </button>
+                                </div>
+                            </div>
+                            `;
+                        });
+                    });
+                    
+                    html += `
+                        </div>
+                    </div>
+                    `;
+                });
+                
+                if (!html) {
+                    html = '<div class="empty">Sin participantes activos</div>';
+                }
+            } else {
+                html = '<div class="empty">Sin participantes activos con evaluaciones</div>';
+            }
+            
+            div.innerHTML = html;
+        } catch (e) {
+            console.error('Error:', e);
+        }
+    }
+    
+    function togglePractDropdown(uniqueId) {
+        const container = document.getElementById(uniqueId);
+        const arrow = document.getElementById(`arrow-${uniqueId}`);
+        
+        if (container.style.display === 'none') {
+            container.style.display = 'block';
+            arrow.textContent = '▼';
+        } else {
+            container.style.display = 'none';
+            arrow.textContent = '▶';
+        }
+    }
+    
+    async function togglePractState(practId, newState) {
+        try {
+            const { error } = await db.from('practitioners')
+                .update({ is_active: newState })
+                .eq('id', practId);
+            
+            if (error) {
+                alert('Error: ' + error.message);
+                return;
+            }
+            
+            alert(newState ? '✅ Participante activado' : '✅ Participante desactivado');
+            await loadPractTable();
+            await loadDash();
+        } catch (e) {
+            alert('Error: ' + e.message);
+        }
+    }
+    
+    async function deletePractitioner(practId, practName) {
+        if (!confirm(`⚠️ ¿Eliminar a ${practName}?\n\nEsta acción NO se puede deshacer.`)) {
+            return;
+        }
+        
+        try {
+            // Eliminar de practitioners
+            const { error: errPract } = await db.from('practitioners').delete().eq('id', practId);
+            
+            if (errPract) {
+                alert('Error: ' + errPract.message);
+                return;
+            }
+            
+            // Eliminar de participant_assignments
+            await db.from('participant_assignments').delete().eq('participant_id', practId);
+            
+            alert(`✅ ${practName} eliminado correctamente`);
+            await loadPractTable();
+            await loadDash();
+        } catch (e) {
+            alert('Error: ' + e.message);
+        }
+    }
+    
+    function showPractChangePasswordModal(practId, username, fullName) {
+        const modal = document.createElement('div');
+        modal.style.cssText = `position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;`;
+        
+        modal.innerHTML = `
+            <div style="background: white; padding: 30px; border-radius: 16px; width: 90%; max-width: 450px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+                <h3 style="margin-bottom: 20px; color: #333;">Establecer Contraseña</h3>
+                <div style="background: #F5F5FA; padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                    <p style="margin: 5px 0; color: #666;"><strong>Participante:</strong> ${fullName}</p>
+                    <p style="margin: 5px 0; color: #666;"><strong>Usuario:</strong> ${username}</p>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">Nueva Contraseña:</label>
+                    <input type="password" id="practNewPwd" placeholder="Ingresa la contraseña" style="width: 100%; padding: 10px; border: 1px solid #D9DCE8; border-radius: 10px;">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: flex; align-items: center; cursor: pointer;">
+                        <input type="checkbox" onchange="document.getElementById('practNewPwd').type = this.checked ? 'text' : 'password'" style="margin-right: 8px;">
+                        <span style="color: #666;">Mostrar contraseña</span>
+                    </label>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #D9DCE8; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">Cancelar</button>
+                    <button id="btnGuardarPractPwd" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">✅ Guardar</button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+        
+        document.getElementById('btnGuardarPractPwd').onclick = async function() {
+            const newPassword = document.getElementById('practNewPwd').value.trim();
+            if (!newPassword) {
+                alert('Ingresa una contraseña');
+                return;
+            }
+            modal.remove();
+            await doChangePractPassword(practId, newPassword, username);
+        };
+        
+        document.getElementById('practNewPwd').focus();
+    }
+    
+    async function doChangePractPassword(practId, newPassword, username) {
+        try {
+            const { data: pract } = await db.from('practitioners').select('user_id').eq('id', practId);
+            
+            if (!pract?.length) {
+                alert('Error: Participante no encontrado');
+                return;
+            }
+            
+            const { error } = await db.from('users')
+                .update({ password_hash: newPassword })
+                .eq('id', pract[0].user_id);
+            
+            if (error) {
+                alert('Error: ' + error.message);
+                return;
+            }
+            
+            alert(`✅ Contraseña Actualizada\n\nUsuario: ${username}\nContraseña: ${newPassword}`);
+            await loadPractTable();
+        } catch (e) {
+            alert('Error: ' + e.message);
+        }
+    }
+    
+    function showCreatePractitionerModal() {
+        createPractitioner();
+    }
+    
+    function createPractitioner() {
+        const modal = document.createElement('div');
+        modal.style.cssText = `position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;`;
+        
+        modal.innerHTML = `
+            <div style="background: white; padding: 30px; border-radius: 16px; width: 90%; max-width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+                <h3 style="margin-bottom: 20px; color: #333;">Crear Participante</h3>
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 5px; color: #333;">Nombre:</label>
+                    <input type="text" id="practName" placeholder="Juan" style="width: 100%; padding: 10px; border: 1px solid #D9DCE8; border-radius: 10px;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 5px; color: #333;">Apellido:</label>
+                    <input type="text" id="practLname" placeholder="Pérez" style="width: 100%; padding: 10px; border: 1px solid #D9DCE8; border-radius: 10px;">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 5px; color: #333;">Usuario:</label>
+                    <input type="text" id="practUser" placeholder="juan.perez" style="width: 100%; padding: 10px; border: 1px solid #D9DCE8; border-radius: 10px;">
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #D9DCE8; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">Cancelar</button>
+                    <button id="btnCreatePract" style="padding: 10px 20px; background: #404469; color: white; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">Crear</button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+        
+        document.getElementById('btnCreatePract').onclick = async function() {
+            const name = document.getElementById('practName').value.trim();
+            const lname = document.getElementById('practLname').value.trim();
+            const uname = document.getElementById('practUser').value.trim();
+            
+            if (!name || !lname || !uname) {
+                alert('Completa todos los campos');
+                return;
+            }
+            
+            modal.remove();
+            await doCreatePractitioner(name, lname, uname);
+        };
+        
+        document.getElementById('practName').focus();
+    }
+    
+    async function doCreatePractitioner(name, lname, uname) {
+        try {
+            const pwd = Math.random().toString(36).slice(-8);
+            
+            const { data: newUser, error: errUser } = await db.from('users').insert({
+                email: `${uname}@impulsa.local`,
+                password_hash: pwd,
+                full_name: `${name} ${lname}`,
+                role: 'practicante',
+                is_active: true
+            }).select();
+            
+            if (errUser || !newUser?.length) {
+                alert('Error creando usuario');
+                return;
+            }
+            
+            const { data: newPract, error: errPract } = await db.from('practitioners').insert({
+                user_id: newUser[0].id,
+                first_name: name,
+                last_name: lname,
+                username: uname,
+                email: `${uname}@impulsa.local`,
+                is_active: true
+            }).select();
+            
+            if (errPract || !newPract?.length) {
+                alert('Error: ' + (errPract?.message || 'No se pudo crear practicante'));
+                return;
+            }
+            
+            const practId = newPract[0].id;
+            
+            alert(`✅ Participante Creado\n\nNombre: ${name} ${lname}\nUsuario: ${uname}\nContraseña: ${pwd}\n\n📌 Ahora asigna los módulos en Configuración`);
+            await loadPractTable();
+            await loadConfigPractitioners();
+            await loadDash();
+        } catch (e) {
+            alert('Error: ' + e.message);
+        }
+    }
+    
+    async function loadMods() {
+        try {
+            const { data: mods } = await db.from('modules').select('*').order('order_number');
+            const { data: blocks } = await db.from('blocks').select('*').order('order_number');
+            const { data: questions } = await db.from('questions').select('block_id, id').order('block_id');
+            
+            const div = document.getElementById('modsContainer');
+            div.innerHTML = '';
+            
+            if (mods?.length) {
+                mods.forEach(m => {
+                    const myBlocks = blocks?.filter(b => b.module_id === m.id) || [];
+                    let html = `<div style="margin-bottom: 30px;"><h4 style="font-size: 1.1em; font-weight: 600; margin-bottom: 15px; color: #333;">${m.name}</h4>`;
+                    
+                    myBlocks.forEach(b => {
+                        const estado = b.is_published ? 'PUBLICADO' : 'PRIVADO';
+                        const btn = b.is_published ? 'Despublicar' : 'Publicar';
+                        const questCount = questions?.filter(q => q.block_id === b.id).length || 0;
+                        
+                        html += `<div class="blockItem" style="flex-wrap: wrap; gap: 10px;">
+                            <div class="blockInfo" style="flex: 1; min-width: 250px;">
+                                <strong>${b.name}</strong>
+                                <p>Puntos: ${b.total_points} | Preguntas: ${questCount}</p>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <button class="btn" style="padding: 6px 10px; font-size: 0.8em;" onclick="toggleBlock(${b.id}, ${!b.is_published})">${btn}</button>
+                                <button class="btn" style="padding: 6px 10px; font-size: 0.8em; background: #404469;" onclick="showCreateQuestionModal(${b.id}, '${b.name}')">
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                                    Preguntas
+                                </button>
+                            </div>
+                        </div>`;
+                    });
+                    
+                    html += `</div>`;
+                    div.innerHTML += html;
+                });
+            }
+        } catch (e) {
+            console.error('Error:', e);
+        }
+    }
+    
+    async function toggleBlock(id, pub) {
+        try {
+            await db.from('blocks').update({ is_published: pub, published_at: pub ? new Date().toISOString() : null }).eq('id', id);
+            alert(pub ? '✅ Bloque publicado' : '✅ Bloque despublicado');
+            await loadMods();
+            await loadDash();
+        } catch (e) {
+            alert('Error: ' + e.message);
+        }
+    }
+    
+    async function showCreateQuestionModal(blockId, blockName) {
+        const { data: existingQuestions } = await db.from('questions').select('*').eq('block_id', blockId).order('order_number');
+        
+        const modal = document.createElement('div');
+        modal.style.cssText = `position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; overflow-y: auto;`;
+        
+        let questionsHtml = '';
+        existingQuestions?.forEach((q, idx) => {
+            questionsHtml += `<div style="background: #F5F5FA; padding: 12px; border-radius: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                <div><strong>${idx + 1}. ${q.question_text}</strong><p style="font-size: 0.8em; color: #777;">${q.question_type}</p></div>
+                <button class="btn" style="padding: 4px 8px; font-size: 0.75em; background: #DC2626;" onclick="deleteQuestion(${q.id}, ${blockId})">Eliminar</button>
+            </div>`;
+        });
+        
+        const modal_html = `
+            <div style="background: white; padding: 30px; border-radius: 16px; width: 90%; max-width: 600px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); margin: 20px auto;">
+                <h3 style="margin-bottom: 20px; color: #333;">Administrar Preguntas - ${blockName}</h3>
+                
+                <div style="max-height: 300px; overflow-y: auto; margin-bottom: 20px; border: 1px solid #E6E8F0; padding: 15px; border-radius: 10px;">
+                    ${questionsHtml || '<p style="color: #999; text-align: center;">Sin preguntas aún</p>'}
+                </div>
+                
+                <div style="background: #F5F5FA; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">Pregunta:</label>
+                    <textarea id="newQuestion" placeholder="Escribe la pregunta..." style="width: 100%; padding: 10px; border: 1px solid #D9DCE8; border-radius: 10px; font-family: Arial; height: 80px; resize: vertical;"></textarea>
+                    
+                    <label style="display: block; font-weight: 600; margin-top: 12px; margin-bottom: 8px; color: #333;">Tipo:</label>
+                    <select id="questionType" style="width: 100%; padding: 10px; border: 1px solid #D9DCE8; border-radius: 10px;">
+                        <option value="short_text">Respuesta Corta</option>
+                        <option value="long_text">Respuesta Larga</option>
+                        <option value="multiple_choice">Opción Múltiple</option>
+                    </select>
+                    
+                    <button class="btn" style="margin-top: 12px; width: 100%;" onclick="addQuestion(${blockId}, '${blockName}')">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                        Agregar Pregunta
+                    </button>
+                </div>
+                
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #D9DCE8; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">Cerrar</button>
+                </div>
+            </div>
+        `;
+        
+        modal.innerHTML = modal_html;
+        document.body.appendChild(modal);
+    }
+    
+    async function addQuestion(blockId, blockName) {
+        const questionText = document.getElementById('newQuestion').value.trim();
+        const questionType = document.getElementById('questionType').value;
+        
+        if (!questionText) {
+            alert('Escribe una pregunta');
+            return;
+        }
+        
+        try {
+            const { error } = await db.from('questions').insert({
+                block_id: blockId,
+                question_text: questionText,
+                question_type: questionType,
+                required: true,
+                order_number: Date.now()
+            });
+            
+            if (error) {
+                alert('Error: ' + error.message);
+                return;
+            }
+            
+            alert('✅ Pregunta agregada');
+            document.querySelector('textarea').parentElement.parentElement.parentElement.remove();
+            await showCreateQuestionModal(blockId, blockName);
+        } catch (e) {
+            alert('Error: ' + e.message);
+        }
+    }
+    
+    async function deleteQuestion(questionId, blockId) {
+        if (!confirm('¿Eliminar pregunta?')) return;
+        
+        try {
+            await db.from('questions').delete().eq('id', questionId);
+            alert('✅ Pregunta eliminada');
+            await loadMods();
+        } catch (e) {
+            alert('Error: ' + e.message);
+        }
+    }
+    
+    async function loadConfig() {
+        try {
+            document.getElementById('configAdminName').textContent = currentUser.full_name;
+            document.getElementById('configAdminEmail').textContent = currentUser.email;
+            await loadConfigPractitioners();
+        } catch (e) {
+            console.error('Error:', e);
+        }
+    }
+    
+    async function loadConfigPractitioners() {
+        try {
+            const { data: practs } = await db.from('practitioners').select('*').order('first_name');
+            const { data: assignments } = await db.from('participant_assignments').select('participant_id, block_id');
+            const { data: blocks } = await db.from('blocks').select('id, name');
+            
+            let html = '<table style="width: 100%;"><thead><tr style="background: #F5F5FA;"><th style="padding: 12px; text-align: left;">Nombre</th><th style="padding: 12px; text-align: left;">Usuario</th><th style="padding: 12px; text-align: left;">Estado</th><th style="padding: 12px; text-align: left;">Módulos</th><th style="padding: 12px; text-align: left;">Acciones</th></tr></thead><tbody>';
+            
+            if (practs?.length) {
+                practs.forEach(p => {
+                    const estado = p.is_active ? 'Activo' : 'Inactivo';
+                    const badgeColor = p.is_active ? '#D1FAE5' : '#FEE2E2';
+                    const textColor = p.is_active ? '#065F46' : '#991B1B';
+                    const btnColor = p.is_active ? '#059669' : '#999999';
+                    const btnText = p.is_active ? 'Desactivar' : 'Activar';
+                    
+                    const practAssignments = assignments?.filter(a => a.participant_id === p.id) || [];
+                    const assignedBlocks = practAssignments.map(a => {
+                        const block = blocks?.find(b => b.id === a.block_id);
+                        return block?.name || 'N/A';
+                    });
+                    const modsText = assignedBlocks.length ? assignedBlocks.join(', ') : '<span style="color: #999;">Sin asignar</span>';
+                    
+                    html += `<tr style="border-bottom: 1px solid #E6E8F0;"><td style="padding: 14px;"><strong>${p.first_name} ${p.last_name}</strong></td><td style="padding: 14px;">${p.username}</td><td style="padding: 14px;"><span style="background: ${badgeColor}; color: ${textColor}; padding: 4px 10px; border-radius: 20px; font-size: 0.85em; font-weight: 600;">${estado}</span></td><td style="padding: 14px; font-size: 0.9em;">${modsText}</td><td style="padding: 14px;"><button class="btn" style="background: ${btnColor}; padding: 6px 10px; font-size: 0.75em; margin-right: 4px;" onclick="togglePractState('${p.id}', ${!p.is_active})"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>${btnText}</button><button class="btn" style="background: #404469; padding: 6px 10px; font-size: 0.75em;" onclick="showPractChangePasswordModal('${p.id}', '${p.username}', '${p.first_name} ${p.last_name}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Pwd</button></td></tr>`;
+                });
+            } else {
+                html += '<tr><td colspan="5" style="text-align: center; padding: 20px; color: #999;">Sin participantes</td></tr>';
+            }
+            
+            html += '</tbody></table>';
+            document.getElementById('configPractTable').innerHTML = html;
+        } catch (e) {
+            console.error('Error:', e);
+        }
+    }
+    
+    function showAdminChangePasswordModal() {
+        const modal = document.createElement('div');
+        modal.style.cssText = `position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;`;
+        
+        modal.innerHTML = `
+            <div style="background: white; padding: 30px; border-radius: 16px; width: 90%; max-width: 450px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+                <h3 style="margin-bottom: 20px; color: #333;">Cambiar Contraseña de Admin</h3>
+                <div style="background: #F5F5FA; padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                    <p style="margin: 5px 0; color: #666;"><strong>Nombre:</strong> ${currentUser.full_name}</p>
+                    <p style="margin: 5px 0; color: #666;"><strong>Email:</strong> ${currentUser.email}</p>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">Nueva Contraseña:</label>
+                    <input type="password" id="adminNewPwd" placeholder="Ingresa la contraseña" style="width: 100%; padding: 10px; border: 1px solid #D9DCE8; border-radius: 10px;">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: flex; align-items: center; cursor: pointer;">
+                        <input type="checkbox" onchange="document.getElementById('adminNewPwd').type = this.checked ? 'text' : 'password'" style="margin-right: 8px;">
+                        <span style="color: #666;">Mostrar contraseña</span>
+                    </label>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #D9DCE8; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">Cancelar</button>
+                    <button id="btnGuardarAdminPwd" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">✅ Guardar</button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+        
+        document.getElementById('btnGuardarAdminPwd').onclick = async function() {
+            const newPassword = document.getElementById('adminNewPwd').value.trim();
+            if (!newPassword) {
+                alert('Ingresa una contraseña');
+                return;
+            }
+            modal.remove();
+            await doChangeAdminPassword(newPassword);
+        };
+        
+        document.getElementById('adminNewPwd').focus();
+    }
+    
+    async function doChangeAdminPassword(newPassword) {
+        try {
+            const { error } = await db.from('users')
+                .update({ password_hash: newPassword })
+                .eq('id', currentUser.id);
+            
+            if (error) {
+                alert('Error: ' + error.message);
+                return;
+            }
+            
+            alert(`✅ Contraseña Actualizada\n\nEmail: ${currentUser.email}\nNueva Contraseña: ${newPassword}`);
+            currentUser.password_hash = newPassword;
+            localStorage.user = JSON.stringify(currentUser);
+        } catch (e) {
+            alert('Error: ' + e.message);
+        }
+    }
+    
+    async function showAssignModulesModal() {
+        const { data: practs } = await db.from('practitioners').select('*').order('first_name');
+        const { data: blocks } = await db.from('blocks').select('*').order('module_id, order_number');
+        const { data: mods } = await db.from('modules').select('*').order('order_number');
+        
+        const modal = document.createElement('div');
+        modal.style.cssText = `position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; overflow-y: auto;`;
+        
+        let html = `
+            <div style="background: white; padding: 30px; border-radius: 16px; width: 90%; max-width: 600px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); margin: 20px auto;">
+                <h3 style="margin-bottom: 20px; color: #333;">Asignar Módulos/Bloques a Participante</h3>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">Seleccionar Participante:</label>
+                    <select id="practToAssign" style="width: 100%; padding: 10px; border: 1px solid #D9DCE8; border-radius: 10px;">
+                        <option value="">-- Elige un participante --</option>
+        `;
+        
+        practs?.forEach(p => {
+            html += `<option value="${p.id}">${p.first_name} ${p.last_name} (${p.username})</option>`;
+        });
+        
+        html += `
+                    </select>
+                </div>
+                
+                <div style="margin-bottom: 20px; max-height: 400px; overflow-y: auto; border: 1px solid #E6E8F0; border-radius: 10px; padding: 15px;">
+        `;
+        
+        mods?.forEach(m => {
+            const modBlocks = blocks?.filter(b => b.module_id === m.id) || [];
+            html += `<div style="margin-bottom: 15px;"><strong style="display: block; margin-bottom: 8px; color: #404469;">${m.name}</strong>`;
+            
+            modBlocks.forEach(b => {
+                html += `<label style="display: flex; align-items: center; margin-bottom: 6px; cursor: pointer;"><input type="checkbox" class="blockCheck" value="${b.id}" style="margin-right: 8px;"><span>${b.name} (${b.total_points} pts)</span></label>`;
+            });
+            
+            html += `</div>`;
+        });
+        
+        html += `
+                </div>
+                
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #D9DCE8; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">Cancelar</button>
+                    <button id="btnAssign" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">✅ Asignar</button>
+                </div>
+            </div>
+        `;
+        
+        modal.innerHTML = html;
+        document.body.appendChild(modal);
+        
+        document.getElementById('btnAssign').onclick = async function() {
+            const practId = document.getElementById('practToAssign').value;
+            if (!practId) {
+                alert('Selecciona un participante');
+                return;
+            }
+            
+            const selectedBlocks = Array.from(document.querySelectorAll('.blockCheck:checked')).map(el => el.value);
+            if (!selectedBlocks.length) {
+                alert('Selecciona al menos un bloque');
+                return;
+            }
+            
+            modal.remove();
+            await doAssignModules(practId, selectedBlocks);
+        };
+    }
+    
+    async function doAssignModules(practId, blockIds) {
+        try {
+            console.log('📝 Asignando módulos...');
+            console.log('Practicante ID:', practId);
+            console.log('Bloques:', blockIds);
+            
+            const { data: pract, error: practError } = await db.from('practitioners').select('first_name, last_name').eq('id', practId).single();
+            
+            if (practError || !pract) {
+                alert('Error: No se encontró el participante');
+                console.error('Pract error:', practError);
+                return;
+            }
+            
+            console.log('✅ Participante encontrado:', pract.first_name, pract.last_name);
+            
+            // PRIMERO: BORRAR TODAS las asignaciones previas
+            console.log('🗑️ Borrando asignaciones previas...');
+            await db.from('participant_assignments')
+                .delete()
+                .eq('participant_id', practId);
+            
+            // SEGUNDO: INSERTAR solo los nuevos bloques
+            const assignments = blockIds.map(blockId => ({
+                participant_id: practId,
+                block_id: parseInt(blockId),
+                status: 'assigned'
+            }));
+            
+            const { data, error } = await db.from('participant_assignments').insert(assignments).select();
+            
+            if (error) {
+                console.error('❌ Error insertando asignaciones:', error);
+                alert(`Error: ${error.message}`);
+                return;
+            }
+            
+            console.log('✅ Asignaciones completadas:', data);
+            alert(`✅ Módulos Asignados a ${pract.first_name} ${pract.last_name}`);
+            await loadConfigPractitioners();
+        } catch (e) {
+            console.error('❌ Error capturado:', e);
+            alert('Error: ' + e.message);
+        }
+    }
+    
+    async function loadEvals() {
+        try {
+            const { data: practData } = await db.from('practitioners').select('id').eq('user_id', currentUser.id).single();
+            console.log('👤 Practitioner Data:', practData);
+            
+            if (!practData) {
+                document.getElementById('evalContainer').innerHTML = '<div class="empty">Error cargando datos</div>';
+                return;
+            }
+            
+            const { data: assignments } = await db.from('participant_assignments')
+                .select('block_id')
+                .eq('participant_id', practData.id);
+            console.log('📋 Assignments:', assignments);
+            
+            if (!assignments?.length) {
+                document.getElementById('evalContainer').innerHTML = '<div class="empty">No tienes módulos asignados aún</div>';
+                return;
+            }
+            
+            const blockIds = assignments.map(a => a.block_id);
+            console.log('🎯 Block IDs:', blockIds);
+            
+            const { data: blocks } = await db.from('blocks').select('*').in('id', blockIds).order('module_id');
+            console.log('📦 Blocks:', blocks);
+            
+            const { data: allActivities, error: activitiesError } = await db.from('activities').select('*').order('block_id,activity_number');
+            console.log('✏️ All Activities (sin filtro):', allActivities);
+            console.log('⚠️ Activities Error:', activitiesError);
+            
+            const activities = allActivities?.filter(a => blockIds.includes(a.block_id)) || [];
+            console.log('✏️ Activities (filtradas):', activities);
+            
+            const { data: mods } = await db.from('modules').select('*').order('order_number');
+            console.log('📚 Modules:', mods);
+            
+            const div = document.getElementById('evalContainer');
+            div.innerHTML = '';
+            
+            blocks?.forEach(block => {
+                const mod = mods?.find(m => m.id === block.module_id);
+                const blockActivities = activities?.filter(a => a.block_id === block.id) || [];
+                
+                let html = `<div style="margin-bottom: 30px;">
+                    <h4 style="font-size: 1.2em; font-weight: 600; margin-bottom: 10px; color: #404469;">${mod?.name} - ${block.name}</h4>
+                    <p style="color: #777; margin-bottom: 20px;">${block.description}</p>`;
+                
+                blockActivities.forEach(act => {
+                    html += `<div style="background: #F5F5FA; padding: 18px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid #E94D9A;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 15px;">
+                            <div style="flex: 1;">
+                                <strong style="display: block; margin-bottom: 8px; color: #333; font-size: 1.05em;">Actividad ${act.activity_number}: ${act.activity_name}</strong>
+                                <p style="color: #666; margin-bottom: 12px; font-size: 0.95em;">${act.description}</p>
+                                ${act.drive_link ? `<a href="${act.drive_link}" target="_blank" style="color: #404469; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                                    <svg style="width: 16px; height: 16px;" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5.04-6.71l-2.75 3.54-1.3-1.54c-.3-.36-.77-.36-1.07 0l-2.97 3.83c-.3.39-.1.97.34.97h11.84c.45 0 .64-.58.34-.97L13.07 9.1c-.3-.36-.77-.36-1.07 0z"/></svg>
+                                    📥 Descargar Evaluación
+                                </a>` : ''}
+                            </div>
+                            <button class="btn" style="background: #059669; padding: 10px 16px; font-size: 0.9em; white-space: nowrap;" onclick="showUploadPdfModal(${act.id}, '${act.activity_name}', ${block.id})">
+                                <svg style="width: 14px; height: 14px; display: inline; margin-right: 5px;" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                Subir PDF
+                            </button>
+                        </div>
+                    </div>`;
+                });
+                
+                html += `</div>`;
+                div.innerHTML += html;
+            });
+        } catch (e) {
+            console.error('Error:', e);
+            document.getElementById('evalContainer').innerHTML = '<div class="empty">Error cargando evaluaciones</div>';
+        }
+    }
+    
+    function showUploadPdfModal(activityId, activityName, blockId) {
+        const modal = document.createElement('div');
+        modal.style.cssText = `position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;`;
+        
+        modal.innerHTML = `
+            <div style="background: white; padding: 30px; border-radius: 16px; width: 90%; max-width: 450px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+                <h3 style="margin-bottom: 20px; color: #333;">Subir Respuesta</h3>
+                <div style="background: #F5F5FA; padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                    <p style="margin: 0; color: #666;"><strong>Actividad:</strong> ${activityName}</p>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 10px; color: #333;">Selecciona archivo PDF:</label>
+                    <input type="file" id="pdfFile" accept=".pdf" style="display: block; width: 100%; padding: 10px; border: 2px dashed #404469; border-radius: 999px; cursor: pointer;">
+                    <p style="font-size: 0.85em; color: #777; margin-top: 8px;">Solo archivos PDF (máximo 10MB)</p>
+                </div>
+                
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #D9DCE8; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">Cancelar</button>
+                    <button id="btnUploadPdf" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">✅ Subir</button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+        
+        document.getElementById('btnUploadPdf').onclick = async function() {
+            const file = document.getElementById('pdfFile').files[0];
+            if (!file) {
+                alert('Selecciona un archivo PDF');
+                return;
+            }
+            if (file.type !== 'application/pdf') {
+                alert('Solo se aceptan archivos PDF');
+                return;
+            }
+            modal.remove();
+            await uploadActivityPdf(activityId, file, activityName);
+        };
+    }
+    
+    async function uploadActivityPdf(activityId, file, activityName) {
+        try {
+            console.log('📤 Iniciando upload para activity:', activityId);
+            
+            const { data: practData } = await db.from('practitioners').select('id').eq('user_id', currentUser.id).single();
+            console.log('👤 Practitioner ID:', practData.id);
+            
+            const fileName = `response_${practData.id}_act_${activityId}_${Date.now()}.pdf`;
+            console.log('📄 Nombre archivo:', fileName);
+            
+            console.log('⬆️ Subiendo a Storage...');
+            const { data, error } = await db.storage
+                .from('evaluation-responses')
+                .upload(fileName, file, { 
+                    upsert: false,
+                    contentType: 'application/pdf'
+                });
+            
+            console.log('Storage Upload Result:', { data, error });
+            
+            if (error) {
+                console.error('❌ Error Storage:', error);
+                alert('Error subiendo archivo: ' + error.message);
+                return;
+            }
+            
+            console.log('✅ Storage upload exitoso');
+            
+            const { data: { publicUrl } } = db.storage
+                .from('evaluation-responses')
+                .getPublicUrl(fileName);
+            
+            console.log('🔗 Public URL:', publicUrl);
+            console.log('💾 Guardando en activity_responses...');
+            
+            const { data: insertData, error: insertError } = await db.from('activity_responses').upsert({
+                participant_id: practData.id,
+                activity_id: activityId,
+                pdf_url: publicUrl
+            }, { onConflict: 'participant_id,activity_id' });
+            
+            console.log('DB Insert Result:', { insertData, insertError });
+            
+            if (insertError) {
+                console.error('❌ Error DB:', insertError);
+                alert('Error guardando: ' + insertError.message);
+                return;
+            }
+            
+            alert(`✅ PDF subido correctamente!\n\nActividad: ${activityName}`);
+            await loadEvals();
+        } catch (e) {
+            console.error('💥 Error general:', e);
+            alert('Error: ' + e.message);
+        }
+    }
+    
+    async function startEvaluation(blockId, blockName) {}
+    async function submitEvaluation(blockId, responses) {}
+    
+    async function loadGrade() {
+        try {
+            const { data: assignments } = await db.from('participant_assignments').select('participant_id, block_id');
+            const { data: practs } = await db.from('practitioners').select('*').eq('is_active', true).order('first_name');
+            const { data: blocks } = await db.from('blocks').select('*');
+            const { data: activities } = await db.from('activities').select('*');
+            const { data: responses } = await db.from('activity_responses').select('*');
+            const { data: grades } = await db.from('activity_grades').select('*');
+            
+            const div = document.getElementById('gradeContainer');
+            let html = '';
+            
+            if (practs?.length) {
+                // Calcular puntos totales por participante
+                const practScores = {};
+                
+                practs.forEach(p => {
+                    const practGrades = grades?.filter(g => g.participant_id === p.id) || [];
+                    const totalPoints = practGrades.reduce((sum, g) => sum + (g.points_awarded || 0), 0);
+                    
+                    if (!practScores[p.id]) {
+                        practScores[p.id] = {
+                            pract: p,
+                            totalPoints: 0,
+                            maxPoints: 0
+                        };
+                    }
+                    
+                    practScores[p.id].totalPoints = totalPoints;
+                });
+                
+                // Calcular puntos máximos posibles
+                const allActivities = activities || [];
+                practs.forEach(p => {
+                    const practAssignments = assignments?.filter(a => a.participant_id === p.id) || [];
+                    let maxPts = 0;
+                    
+                    practAssignments.forEach(a => {
+                        const blockActivities = allActivities.filter(ac => ac.block_id === a.block_id);
+                        blockActivities.forEach(ac => {
+                            maxPts += ac.max_points || 0;
+                        });
+                    });
+                    
+                    if (practScores[p.id]) {
+                        practScores[p.id].maxPoints = maxPts;
+                    }
+                });
+                
+                // Renderizar
+                practs.forEach(p => {
+                    const score = practScores[p.id];
+                    const percentage = score.maxPoints > 0 ? Math.round((score.totalPoints / score.maxPoints) * 100) : 0;
+                    
+                    html += `
+                    <div style="background: #F5F5FA; padding: 15px; border-radius: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong style="font-size: 1.05em;">${p.first_name} ${p.last_name}</strong>
+                            <span style="color: #777; font-size: 0.9em; margin-left: 10px;">${p.username}</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 1.3em; font-weight: 700; color: #404469;">
+                                ${score.totalPoints}/${score.maxPoints}
+                            </div>
+                            <div style="font-size: 0.85em; color: #777;">
+                                ${percentage}%
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                });
+                
+                if (!html) {
+                    html = '<div class="empty">Sin participantes activos</div>';
+                }
+            } else {
+                html = '<div class="empty">Sin participantes activos</div>';
+            }
+            
+            div.innerHTML = html;
+        } catch (e) {
+            console.error('Error:', e);
+        }
+    }
+    
+    async function showGradeModal(practId, blockId, practName, blockName) {
+        try {
+            const { data: activities } = await db.from('activities').select('*').eq('block_id', blockId).order('activity_number');
+            const { data: responses } = await db.from('activity_responses').select('*').eq('participant_id', practId).in('activity_id', activities.map(a => a.id));
+            const { data: rubrics } = await db.from('rubric_levels').select('*').in('activity_id', activities.map(a => a.id));
+            const { data: grades } = await db.from('activity_grades').select('*').eq('participant_id', practId).in('activity_id', activities.map(a => a.id));
+            
+            const modal = document.createElement('div');
+            modal.style.cssText = `position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; overflow-y: auto;`;
+            
+            let formHtml = `<div style="background: white; padding: 30px; border-radius: 16px; width: 90%; max-width: 900px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); margin: 20px auto;">
+                <h3 style="margin-bottom: 10px; color: #333;">Calificar: ${practName}</h3>
+                <p style="color: #777; margin-bottom: 25px;"><strong>${blockName}</strong> (Total: ${activities.reduce((sum, a) => sum + a.max_points, 0)} puntos)</p>`;
+            
+            let totalPoints = 0;
+            
+            activities.forEach((act, idx) => {
+                const response = responses?.find(r => r.activity_id === act.id);
+                const grade = grades?.find(g => g.activity_id === act.id);
+                const activityRubrics = rubrics?.filter(r => r.activity_id === act.id) || [];
+                const activityId = act.id;
+                
+                formHtml += `<div style="margin-bottom: 25px; padding: 20px; background: #F5F5FA; border-radius: 12px; border-left: 4px solid #E94D9A;">
+                    <strong style="display: block; margin-bottom: 12px; color: #333; font-size: 1.05em;">Actividad ${act.activity_number}: ${act.activity_name} (${act.max_points} pts)</strong>
+                    
+                    <div style="display: flex; gap: 20px; margin-bottom: 15px;">
+                        <div style="flex: 0 0 250px;">
+                            <p style="font-size: 0.9em; color: #666; margin-bottom: 8px;"><strong>PDF Enviado:</strong></p>
+                            ${response?.pdf_url ? `<a href="${response.pdf_url}" target="_blank" style="color: #404469; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                                <svg style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-8-6z"/></svg>
+                                📄 Ver PDF
+                            </a>` : '<span style="color: #999;">Sin enviar</span>'}
+                        </div>
+                        <div style="flex: 1;">
+                            <p style="font-size: 0.9em; color: #666; margin-bottom: 8px;"><strong>Selecciona Nivel:</strong></p>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px;">`;
+                
+                activityRubrics.forEach(rubric => {
+                    const isSelected = grade?.rubric_level_id === rubric.id;
+                    const pointsText = rubric.points_min === rubric.points_max 
+                        ? `${rubric.points_max}` 
+                        : `${rubric.points_min}-${rubric.points_max}`;
+                    
+                    formHtml += `<label style="display: flex; align-items: center; padding: 10px; border: 2px ${isSelected ? 'solid #E94D9A' : 'solid #D9DCE8'}; border-radius: 999px; cursor: pointer; background: ${isSelected ? '#fff5fb' : 'white'};">
+                        <input type="radio" name="rubric_${activityId}" value="${rubric.id}" ${isSelected ? 'checked' : ''} onchange="updateRubricSelection(${activityId}, ${rubric.id}, ${rubric.points_max})" style="margin-right: 8px; cursor: pointer;">
+                        <div style="font-size: 0.8em;">
+                            <strong>${rubric.level_name}</strong><br>
+                            <span style="color: #666;">${pointsText} pts</span>
+                        </div>
+                    </label>`;
+                });
+                
+                formHtml += `
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="points_${activityId}" value="${grade?.points_awarded || 0}">
+                </div>`;
+            });
+            
+            formHtml += `<div style="background: #E8F5E9; padding: 15px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: #333; font-weight: 600;">TOTAL PUNTOS ASIGNADOS:</span>
+                <span id="totalScore" style="font-size: 1.3em; font-weight: 700; color: #059669;">0</span>
+            </div>
+            
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px 20px; background: #D9DCE8; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">Cancelar</button>
+                <button id="btnSaveGrades" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 999px; cursor: pointer; font-weight: 600;">✅ Guardar Calificaciones</button>
+            </div></div>`;
+            
+            modal.innerHTML = formHtml;
+            document.body.appendChild(modal);
+            
+            // Actualizar total inicial
+            updateTotalScore(activities);
+            
+            document.getElementById('btnSaveGrades').onclick = async function() {
+                const scores = {};
+                activities.forEach(act => {
+                    const rubricId = document.querySelector(`input[name="rubric_${act.id}"]:checked`)?.value;
+                    const points = document.getElementById(`points_${act.id}`).value;
+                    if (rubricId) {
+                        scores[act.id] = { rubric_level_id: parseInt(rubricId), points: parseFloat(points) };
+                    }
+                });
+                
+                modal.remove();
+                await saveActivityGrades(practId, scores);
+            };
+        } catch (e) {
+            alert('Error: ' + e.message);
+        }
+    }
+    
+    function updateRubricSelection(activityId, rubricId, points) {
+        document.getElementById(`points_${activityId}`).value = points;
+        updateTotalScore(null);
+    }
+    
+    function updateTotalScore(activities) {
+        let total = 0;
+        const allInputs = document.querySelectorAll('input[type="hidden"][id^="points_"]');
+        allInputs.forEach(input => {
+            total += parseFloat(input.value) || 0;
+        });
+        const totalEl = document.getElementById('totalScore');
+        if (totalEl) {
+            totalEl.textContent = total.toFixed(1);
+        }
+    }
+    
+    async function saveActivityGrades(practId, scores) {
+        try {
+            let blockTotal = 0;
+            
+            for (const [activityId, gradeData] of Object.entries(scores)) {
+                const { error } = await db.from('activity_grades').upsert({
+                    participant_id: practId,
+                    activity_id: parseInt(activityId),
+                    rubric_level_id: gradeData.rubric_level_id,
+                    points_awarded: gradeData.points,
+                    graded_at: new Date().toISOString()
+                }, { onConflict: 'participant_id,activity_id' });
+                
+                if (error) {
+                    console.error('Error guardando calificación:', error);
+                    alert(`Error guardando actividad ${activityId}: ${error.message}`);
+                    return;
+                }
+                blockTotal += gradeData.points;
+            }
+            
+            alert(`✅ Calificaciones guardadas\n\nTotal del bloque: ${blockTotal.toFixed(1)} puntos`);
+            await loadPractTable();
+            await loadGrade();
+        } catch (e) {
+            alert('Error: ' + e.message);
+        }
+    }
+    
+    function goSection(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.querySelectorAll('.sidebarItem').forEach(i => i.classList.remove('active'));
+        event.target.classList.add('active');
+        const titles = { dash: 'Dashboard', pract: 'Participantes', mods: 'Módulos', eval: 'Mis Evaluaciones', prof: 'Mi Perfil', grade: 'Calificaciones', config: 'Configuración' };
+        document.getElementById('pageTitle').textContent = titles[id] || 'Portal';
+        
+        if (id === 'pract') {
+            loadPractTable();
+        } else if (id === 'config') {
+            loadConfig();
+        } else if (id === 'eval') {
+            loadEvals();
+        } else if (id === 'grade') {
+            loadGrade();
+        }
+    }
+    
+    function doLogout() {
+        if (confirm('¿Salir?')) {
+            localStorage.removeItem('user');
+            location.reload();
+        }
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        initDB();
+        document.getElementById('password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') doLogin();
+        });
+        
+        if (localStorage.user) {
+            currentUser = JSON.parse(localStorage.user);
+            document.getElementById('roleSelect').classList.add('hidden');
+            document.getElementById('app').classList.add('active');
+            document.getElementById('userName').textContent = currentUser.full_name;
+            if (currentUser.role === 'admin') {
+                document.getElementById('adminMenu').classList.add('active');
+                loadDash();
+            } else {
+                document.getElementById('practMenu').classList.add('active');
+                loadEvals();
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
